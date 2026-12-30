@@ -239,7 +239,8 @@ theorem OnlyOn.mono {α : Type*} {F G : Finset E} (h : F ⊆ G) {f : (E → S) �
     OnlyOn G f := fun x y hxy ↦ hf x y fun e he ↦ hxy e (h he)
 
 /-- Exchanging the coordinates in `F` between two configurations. -/
-noncomputable def exchange (F : Finset E) : (E → S) × (E → S) ≃ (E → S) × (E → S) where
+def exchange (F : Finset E) [∀ e, Decidable (e ∈ F)] :
+    (E → S) × (E → S) ≃ (E → S) × (E → S) where
   toFun z := (F.piecewise z.2 z.1, F.piecewise z.1 z.2)
   invFun z := (F.piecewise z.2 z.1, F.piecewise z.1 z.2)
   left_inv z := by
@@ -247,14 +248,14 @@ noncomputable def exchange (F : Finset E) : (E → S) × (E → S) ≃ (E → S)
   right_inv z := by
     ext e <;> by_cases h : e ∈ F <;> simp [Finset.piecewise, h]
 
-theorem wt_exchange (F : Finset E) (x y : E → S) :
+theorem wt_exchange (F : Finset E) [∀ e, Decidable (e ∈ F)] (x y : E → S) :
     ρ.wt (F.piecewise y x) * ρ.wt (F.piecewise x y) = ρ.wt x * ρ.wt y := by
   simp only [wt, ← prod_mul_distrib]
   refine prod_congr rfl fun e _ ↦ ?_
   by_cases h : e ∈ F <;> simp [Finset.piecewise, h, mul_comm]
 
 /-- Resampling the coordinates in `F` does not change the expectation. -/
-theorem ex_resample (F : Finset E) (f : (E → S) → ℝ) :
+theorem ex_resample (F : Finset E) [∀ e, Decidable (e ∈ F)] (f : (E → S) → ℝ) :
     ρ.ex (fun x ↦ ρ.ex fun y ↦ f (F.piecewise y x)) = ρ.ex f := by
   have h1 : ρ.ex (fun x ↦ ρ.ex fun y ↦ f (F.piecewise y x)) =
       ∑ z : (E → S) × (E → S), ρ.wt z.1 * ρ.wt z.2 * f (F.piecewise z.2 z.1) := by
@@ -268,6 +269,27 @@ theorem ex_resample (F : Finset E) (f : (E → S) → ℝ) :
   refine Fintype.sum_equiv (exchange F) _ _ fun z ↦ ?_
   simp only [exchange, Equiv.coe_fn_mk]
   rw [ρ.wt_exchange F z.1 z.2]
+
+/-- Comparison of two events by resampling the coordinates in `F`: it suffices to compare the conditional
+probabilities given the other coordinates, for all configurations in the first event. -/
+theorem pr_le_of_fiber (F : Finset E) [∀ e, Decidable (e ∈ F)] {p q : (E → S) → Prop} {κ : ℝ} (hκ : 0 ≤ κ)
+    (h : ∀ x, p x → ρ.pr (fun y ↦ p (F.piecewise y x)) ≤ κ * ρ.pr fun y ↦ q (F.piecewise y x)) :
+    ρ.pr p ≤ κ * ρ.pr q := by
+  rw [pr, pr, ← ρ.ex_resample F, ← ρ.ex_resample F fun x ↦ ind (q x), ← ex_const_mul]
+  refine ρ.ex_mono fun x ↦ ?_
+  by_cases hx : ∃ y₀, p (F.piecewise y₀ x)
+  · obtain ⟨y₀, hy₀⟩ := hx
+    have h1 : ∀ y, F.piecewise y (F.piecewise y₀ x) = F.piecewise y x := fun y ↦ by
+      ext e
+      by_cases he : e ∈ F <;> simp [Finset.piecewise, he]
+    have h2 := h _ hy₀
+    simp only [h1] at h2
+    exact h2
+  · push Not at hx
+    have h1 : ρ.ex (fun y ↦ ind (p (F.piecewise y x))) = 0 := by
+      simp only [ind_neg (hx _), ex_const]
+    rw [h1]
+    exact mul_nonneg hκ (ρ.ex_nonneg fun _ ↦ ind_nonneg _)
 
 /-- Functions of disjoint sets of coordinates are independent. -/
 theorem ex_mul (F : Finset E) {f g : (E → S) → ℝ} (hf : OnlyOn F f) (hg : OnlyOn Fᶜ g) :
