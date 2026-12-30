@@ -9,6 +9,7 @@ public import RandomGames.Cluster.Reorient
 public import RandomGames.Cluster.Switching
 public import RandomGames.Cube.Basic
 public import RandomGames.Cube.LowDegree
+public import RandomGames.Game.Law
 public import RandomGames.Game.Payoff
 public import RandomGames.Game.Transfer
 public import RandomGames.Main.Canonical
@@ -23,6 +24,7 @@ public import RandomGames.Percolation.Basic
 public import RandomGames.Percolation.Coupling
 public import RandomGames.Percolation.Giant
 public import RandomGames.Probability.FiniteProduct
+public import RandomGames.Probability.Monotone
 public import RandomGames.Process.Annealed
 public import RandomGames.Process.Chain
 public import RandomGames.Process.Clock

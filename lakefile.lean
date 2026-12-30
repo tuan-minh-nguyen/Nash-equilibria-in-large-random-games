@@ -12,3 +12,7 @@ require "leanprover-community" / "mathlib" from git
 @[default_target]
 lean_lib RandomGames where
   globs := #[`RandomGames.*]
+
+/-- The statements of the manuscript in terms of Mathlib, with their own definitions. -/
+lean_lib StatementCheck where
+  globs := #[`StatementCheck.*]
