@@ -31,7 +31,8 @@ variable {E S : Type*} [Fintype E] [Fintype S] (ρ : ProbVec S)
 
 /-- If the event `p` is preserved when the coordinates in `F` are replaced by those of `s`, then `p` and the event that
 these coordinates are equal to those of `s` are positively correlated. -/
-theorem pr_mul_pr_le (F : Finset E) (s : E → S) {p : (E → S) → Prop} (h : ∀ x, p x → p (F.piecewise s x)) :
+theorem pr_mul_pr_le (F : Finset E) [∀ e, Decidable (e ∈ F)] (s : E → S) {p : (E → S) → Prop}
+    (h : ∀ x, p x → p (F.piecewise s x)) :
     ρ.pr (fun x ↦ ∀ e ∈ F, x e = s e) * ρ.pr p ≤ ρ.pr fun x ↦ p x ∧ ∀ e ∈ F, x e = s e := by
   rw [pr, pr, pr, ← ρ.ex_resample F fun x ↦ ind (p x ∧ ∀ e ∈ F, x e = s e), ← ex_const_mul]
   refine ρ.ex_mono fun x ↦ ?_
@@ -152,6 +153,13 @@ theorem annealed_exists_le_mul {ι : Type*} [Countable ι] {A B : ι → (E → 
     (h : ∀ i, ρ.annealed (A i) ≤ κ * ρ.annealed (B i)) :
     ρ.annealed (fun o χ ↦ ∃ i, A i o χ) ≤ κ * ρ.annealed fun o χ ↦ ∃ i, B i o χ :=
   hasSum_le h (ρ.hasSum_annealed hA hAd) ((ρ.hasSum_annealed hB hBd).mul_left κ)
+
+theorem mul_annealed_exists_le {ι : Type*} [Countable ι] {A B : ι → (E → S) → Clocks N → Prop}
+    (hA : ∀ i o, MeasurableSet {χ | A i o χ}) (hAd : ∀ i j o χ, A i o χ → A j o χ → i = j)
+    (hB : ∀ i o, MeasurableSet {χ | B i o χ}) (hBd : ∀ i j o χ, B i o χ → B j o χ → i = j) {κ : ℝ}
+    (h : ∀ i, κ * ρ.annealed (A i) ≤ ρ.annealed (B i)) :
+    κ * ρ.annealed (fun o χ ↦ ∃ i, A i o χ) ≤ ρ.annealed fun o χ ↦ ∃ i, B i o χ :=
+  hasSum_le h ((ρ.hasSum_annealed hA hAd).mul_left κ) (ρ.hasSum_annealed hB hBd)
 
 end ProbVec
 

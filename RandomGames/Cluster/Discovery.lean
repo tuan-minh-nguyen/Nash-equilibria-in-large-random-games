@@ -206,13 +206,23 @@ theorem exists_disc (hm : 1 ≤ m) (hx : ∀ z, ∀ t, ∃ r > t, x r = z) (hgoo
 
 /-- A version of `Disc.imp` in which the clusters that are discovered are known to be subsets of `W`. -/
 theorem Disc.imp_of_subset {k t : ℕ} {W : Finset (Profile N)} (h : Disc m D x Q k t W)
-    (hQ : ∀ r ≤ t, clusterOf m D (x r) ⊆ W → Q r → Q' r) : Disc m D x Q' k t W := by
+    (hQ : ∀ r ≤ t, x r ∈ nearSet m D → clusterOf m D (x r) ⊆ W → Q r → Q' r) : Disc m D x Q' k t W := by
   induction h with
   | zero => exact .zero
   | succ h ht hQt ih =>
     have := ht.lt
-    refine .succ (ih fun r hr hsub ↦ hQ r (by omega) (hsub.trans subset_union_left)) ht ?_
-    exact hQ _ le_rfl subset_union_right hQt
+    refine .succ (ih fun r hr hmem hsub ↦ hQ r (by omega) hmem (hsub.trans subset_union_left)) ht ?_
+    exact hQ _ le_rfl ht.mem subset_union_right hQt
+
+/-- The distance of two vertices that are visited by a nearest neighbour path. -/
+theorem hammingDist_path_le (hx : ∀ r, Adj (x r) (x (r + 1))) (t j : ℕ) : hammingDist (x t) (x (t + j)) ≤ j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have h1 := (hx (t + j)).hammingDist_le (x t)
+    rw [hammingDist_comm _ (x t), hammingDist_comm _ (x t)] at h1
+    rw [← add_assoc]
+    omega
 
 theorem Disc.exists_of_le {k t : ℕ} {W : Finset (Profile N)} (h : Disc m D x Q k t W) {j : ℕ} (hj : j ≤ k) :
     ∃ s W', Disc m D x Q j s W' := by

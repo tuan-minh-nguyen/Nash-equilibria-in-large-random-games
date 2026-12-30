@@ -119,17 +119,6 @@ theorem walk_adj (hN : 1 ≤ N) (hp : IsTransition p c) {o : Orientation N} {D :
     refine hp.adj o _ _ (fun hpne ↦ hb ?_) h1.ne'
     exact (chain_snd_iff o D χ t).2 ⟨t, le_rfl, hD _ hpne⟩
 
-theorem walk_dist_le (hN : 1 ≤ N) (hp : IsTransition p c) {o : Orientation N} {D : Finset (Profile N)}
-    (hD : ∀ v, IsPNE o v → v ∈ D) (χ : Clocks N) (t j : ℕ) :
-    hammingDist (walk p o D χ t) (walk p o D χ (t + j)) ≤ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have h1 := (walk_adj hN hp hD χ (t + j)).hammingDist_le (walk p o D χ t)
-    rw [hammingDist_comm _ (walk p o D χ t), hammingDist_comm _ (walk p o D χ t)] at h1
-    rw [← add_assoc]
-    omega
-
 /-- The path up to time `t` depends only on the set `D` and on the orientations of the edges at the vertices that are
 visited before time `t`. -/
 theorem chain_congr_env (hp : IsTransition p c) {o o' : Orientation N} (D : Finset (Profile N)) (χ : Clocks N)
