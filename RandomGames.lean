@@ -9,10 +9,13 @@ public import RandomGames.Cluster.Reorient
 public import RandomGames.Cluster.Switching
 public import RandomGames.Cube.Basic
 public import RandomGames.Cube.LowDegree
+public import RandomGames.Game.Payoff
+public import RandomGames.Game.Transfer
 public import RandomGames.Main.Canonical
 public import RandomGames.Main.GoodClusters
 public import RandomGames.Main.HitEquilibrium
 public import RandomGames.Main.OnlyEquilibria
+public import RandomGames.Main.Theorem
 public import RandomGames.Orientation.Basic
 public import RandomGames.Orientation.Count
 public import RandomGames.Orientation.Fragment

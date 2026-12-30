@@ -56,6 +56,11 @@ noncomputable def annealed (A : (E → S) → Clocks N → Prop) : ℝ :=
 
 variable {A B : (E → S) → Clocks N → Prop}
 
+theorem annealed_eq_sum (A : (E → S) → Clocks N → Prop) (J : Finset (E → S)) (hJ : ∀ o, o ∈ J) :
+    ρ.annealed A = ∑ o ∈ J, ρ.wt o * (clocksLaw N).real {χ | A o χ} := by
+  rw [annealed, ex]
+  exact sum_congr (Finset.ext fun o ↦ ⟨fun _ ↦ hJ o, fun _ ↦ mem_univ o⟩) fun o _ ↦ rfl
+
 theorem annealed_nonneg (A : (E → S) → Clocks N → Prop) : 0 ≤ ρ.annealed A :=
   ρ.ex_nonneg fun _ ↦ measureReal_nonneg
 

@@ -321,6 +321,12 @@ def signLaw (β : ℝ) (h0 : 0 ≤ β) (h1 : β ≤ 1 / 2) : ProbVec SignType wh
     simp
     ring
 
+theorem signLaw_zero {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1 / 2) : (signLaw β h0 h1).w 0 = 1 - 2 * β := by
+  simp [signLaw]
+
+theorem signLaw_of_ne {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1 / 2) {s : SignType} (hs : s ≠ 0) :
+    (signLaw β h0 h1).w s = β := by simp [signLaw, hs]
+
 theorem mass_out {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1 / 2) (b : Bool) :
     (signLaw β h0 h1).mass (fun s ↦ s = sgn b) = β := by
   rw [ProbVec.mass_eq]
