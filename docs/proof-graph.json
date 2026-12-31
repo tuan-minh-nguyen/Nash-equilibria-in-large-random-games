@@ -1,0 +1,681 @@
+{
+  "nodes": {
+    "def.pne": {
+      "kind": "definition",
+      "section": 1,
+      "name": "Definition 1.1",
+      "lines": [
+        365,
+        368
+      ]
+    },
+    "assump": {
+      "kind": "assumption",
+      "section": 1,
+      "name": "Assumption 1.2",
+      "lines": [
+        623,
+        630
+      ]
+    },
+    "th:BRD": {
+      "kind": "theorem",
+      "section": 1,
+      "name": "Theorem 1.3",
+      "lines": [
+        678,
+        679
+      ],
+      "proofs": [
+        [
+          1425,
+          1456
+        ]
+      ],
+      "refs": [
+        "co:impoimpo",
+        "le:spe1",
+        "le:spe2",
+        "eq:righsu"
+      ]
+    },
+    "def.perc": {
+      "kind": "definition",
+      "section": 2,
+      "name": "Definition 2.1",
+      "lines": [
+        727,
+        729
+      ]
+    },
+    "le:finally": {
+      "kind": "lemma",
+      "section": 2,
+      "name": "Lemma 2.2",
+      "lines": [
+        758,
+        762
+      ],
+      "proofs": [
+        [
+          765,
+          794
+        ]
+      ],
+      "refs": [
+        "o.comp",
+        "iq1",
+        "iq2",
+        "iq3",
+        "iq4"
+      ]
+    },
+    "le:McD2": {
+      "kind": "lemma",
+      "section": 2,
+      "name": "Lemma 2.3",
+      "lines": [
+        806,
+        816
+      ],
+      "proofs": [
+        [
+          818,
+          826
+        ]
+      ],
+      "refs": [
+        "le:finally",
+        "smallball1",
+        "smallball2"
+      ]
+    },
+    "le: GinFrag": {
+      "kind": "lemma",
+      "section": 2,
+      "name": "Lemma 2.4",
+      "lines": [
+        842,
+        845
+      ],
+      "proofs": [
+        [
+          848,
+          889
+        ]
+      ],
+      "refs": [
+        "le:McD2",
+        "eq:inclus",
+        "pro: frag_subset",
+        "nPNE",
+        "eq:crbound",
+        "good.pne",
+        "p.abs"
+      ]
+    },
+    "co:impoimpo": {
+      "kind": "lemma",
+      "section": 2,
+      "name": "Lemma 2.5",
+      "lines": [
+        894,
+        899
+      ],
+      "proofs": [
+        [
+          901,
+          913
+        ]
+      ],
+      "refs": [
+        "le:McD2",
+        "le: GinFrag"
+      ]
+    },
+    "def.Xtilde": {
+      "kind": "definition",
+      "section": 3,
+      "name": "Definition 3.1",
+      "lines": [
+        992,
+        998
+      ]
+    },
+    "rm:mb2": {
+      "kind": "definition",
+      "section": 3,
+      "name": "Definition 3.2",
+      "lines": [
+        1015,
+        1017
+      ]
+    },
+    "lem.cluster": {
+      "kind": "lemma",
+      "section": 3,
+      "name": "Lemma 3.3",
+      "lines": [
+        1028,
+        1031
+      ],
+      "proofs": [
+        [
+          1033,
+          1052
+        ]
+      ],
+      "refs": [
+        "le:McD2",
+        "le: GinFrag",
+        "co:impoimpo",
+        "def.Xtilde",
+        "rm:mb2",
+        "prob.J",
+        "case1",
+        "case2"
+      ]
+    },
+    "lem.Bk": {
+      "kind": "lemma",
+      "section": 3,
+      "name": "Lemma 3.4",
+      "lines": [
+        1061,
+        1081
+      ],
+      "proofs": [
+        [
+          1084,
+          1201
+        ]
+      ],
+      "refs": [
+        "Abso.star",
+        "eq:bid",
+        "eq:final0",
+        "eq:event_subgp",
+        "eq:extraD",
+        "eq:bid.exact",
+        "ineq.cond"
+      ]
+    },
+    "le:spe1": {
+      "kind": "lemma",
+      "section": 3,
+      "name": "Lemma 3.5",
+      "lines": [
+        1212,
+        1217
+      ],
+      "proofs": [
+        [
+          1220,
+          1327
+        ]
+      ],
+      "refs": [
+        "lem.cluster",
+        "lem.Bk",
+        "eq1",
+        "eq:massth",
+        "rep.R",
+        "eq.sigma",
+        "rep.A0",
+        "ineq4"
+      ]
+    },
+    "le:spe2": {
+      "kind": "lemma",
+      "section": 3,
+      "name": "Lemma 3.6",
+      "lines": [
+        1358,
+        1360
+      ],
+      "proofs": [
+        [
+          1362,
+          1422
+        ]
+      ],
+      "refs": [
+        "assump",
+        "eq.proj",
+        "H.incl",
+        "eq.path1",
+        "lem:mono"
+      ]
+    },
+    "lem:mono": {
+      "kind": "lemma",
+      "section": 3,
+      "name": "Lemma 3.7",
+      "lines": [
+        1462,
+        1482
+      ],
+      "proofs": [
+        [
+          1485,
+          1544
+        ]
+      ],
+      "refs": []
+    },
+    "annealed": {
+      "kind": "equation",
+      "section": 1,
+      "name": "(1.1)",
+      "lines": [
+        612,
+        612
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "quenched": {
+      "kind": "equation",
+      "section": 1,
+      "name": "(1.2)",
+      "lines": [
+        625,
+        625
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "o.comp": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.1)",
+      "lines": [
+        751,
+        751
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "iq1": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.2)",
+      "lines": [
+        767,
+        767
+      ],
+      "stated_in": null,
+      "proved_in": "le:finally"
+    },
+    "iq2": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.3)",
+      "lines": [
+        773,
+        773
+      ],
+      "stated_in": null,
+      "proved_in": "le:finally"
+    },
+    "iq3": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.4)",
+      "lines": [
+        777,
+        777
+      ],
+      "stated_in": null,
+      "proved_in": "le:finally"
+    },
+    "iq4": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.5)",
+      "lines": [
+        780,
+        780
+      ],
+      "stated_in": null,
+      "proved_in": "le:finally"
+    },
+    "smallball1": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.6)",
+      "lines": [
+        811,
+        811
+      ],
+      "stated_in": "le:McD2",
+      "proved_in": null
+    },
+    "smallball2": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.7)",
+      "lines": [
+        813,
+        813
+      ],
+      "stated_in": "le:McD2",
+      "proved_in": null
+    },
+    "Abso.star": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.8)",
+      "lines": [
+        831,
+        831
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "eq:inclus": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.9)",
+      "lines": [
+        850,
+        850
+      ],
+      "stated_in": null,
+      "proved_in": "le: GinFrag"
+    },
+    "pro: frag_subset": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.10)",
+      "lines": [
+        856,
+        856
+      ],
+      "stated_in": null,
+      "proved_in": "le: GinFrag"
+    },
+    "nPNE": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.11)",
+      "lines": [
+        862,
+        862
+      ],
+      "stated_in": null,
+      "proved_in": "le: GinFrag"
+    },
+    "eq:crbound": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.12)",
+      "lines": [
+        867,
+        867
+      ],
+      "stated_in": null,
+      "proved_in": "le: GinFrag"
+    },
+    "good.pne": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.13)",
+      "lines": [
+        872,
+        872
+      ],
+      "stated_in": null,
+      "proved_in": "le: GinFrag"
+    },
+    "p.abs": {
+      "kind": "equation",
+      "section": 2,
+      "name": "(2.14)",
+      "lines": [
+        882,
+        882
+      ],
+      "stated_in": null,
+      "proved_in": "le: GinFrag"
+    },
+    "def.Du": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.1)",
+      "lines": [
+        952,
+        952
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "def.Cu": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.2)",
+      "lines": [
+        953,
+        953
+      ],
+      "stated_in": null,
+      "proved_in": null
+    },
+    "prob.J": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.3)",
+      "lines": [
+        1035,
+        1035
+      ],
+      "stated_in": null,
+      "proved_in": "lem.cluster"
+    },
+    "case1": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.4)",
+      "lines": [
+        1043,
+        1043
+      ],
+      "stated_in": null,
+      "proved_in": "lem.cluster"
+    },
+    "case2": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.5)",
+      "lines": [
+        1047,
+        1047
+      ],
+      "stated_in": null,
+      "proved_in": "lem.cluster"
+    },
+    "eq:bid": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.6)",
+      "lines": [
+        1089,
+        1089
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Bk"
+    },
+    "eq:final0": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.7)",
+      "lines": [
+        1095,
+        1095
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Bk"
+    },
+    "eq:event_subgp": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.8)",
+      "lines": [
+        1108,
+        1108
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Bk"
+    },
+    "eq:extraD": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.9)",
+      "lines": [
+        1123,
+        1123
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Bk"
+    },
+    "eq:bid.exact": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.10)",
+      "lines": [
+        1154,
+        1154
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Bk"
+    },
+    "ineq.cond": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.11)",
+      "lines": [
+        1181,
+        1181
+      ],
+      "stated_in": null,
+      "proved_in": "lem.Bk"
+    },
+    "eq1": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.12)",
+      "lines": [
+        1222,
+        1222
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe1"
+    },
+    "eq:massth": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.13)",
+      "lines": [
+        1226,
+        1226
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe1"
+    },
+    "rep.R": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.14)",
+      "lines": [
+        1240,
+        1240
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe1"
+    },
+    "eq.sigma": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.15)",
+      "lines": [
+        1258,
+        1258
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe1"
+    },
+    "rep.A0": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.16)",
+      "lines": [
+        1270,
+        1270
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe1"
+    },
+    "ineq4": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.17)",
+      "lines": [
+        1316,
+        1316
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe1"
+    },
+    "eq.proj": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.18)",
+      "lines": [
+        1380,
+        1380
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe2"
+    },
+    "H.incl": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.19)",
+      "lines": [
+        1388,
+        1388
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe2"
+    },
+    "eq.path1": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.20)",
+      "lines": [
+        1409,
+        1409
+      ],
+      "stated_in": null,
+      "proved_in": "le:spe2"
+    },
+    "eq:righsu": {
+      "kind": "equation",
+      "section": 3,
+      "name": "(3.22)",
+      "lines": [
+        1434,
+        1434
+      ],
+      "stated_in": null,
+      "proved_in": "th:BRD"
+    }
+  },
+  "equations": 38,
+  "unresolved": [],
+  "never_cited": [
+    "def.pne",
+    "quenched",
+    "def.perc"
+  ]
+}

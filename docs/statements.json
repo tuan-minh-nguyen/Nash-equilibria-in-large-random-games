@@ -1,0 +1,1006 @@
+{
+  "versions": {
+    "lean": "leanprover/lean4:v4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f"
+  },
+  "context": {
+    "StatementCheck/Definitions.lean": "public import Mathlib\n@[expose] public section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal\nnamespace StatementCheck\nsection Game\nvariable {N : ℕ}\nend Game\nsection Random\nvariable {N : ℕ} {Ω : Type*} [MeasurableSpace Ω]\nend Random\nsection Examples\nvariable {N : ℕ}\nopen scoped Classical in\nopen scoped Classical in\nend Examples\nsection Percolation\nvariable {N : ℕ}\nend Percolation\nsection Cluster\nvariable {N : ℕ}\nsection Extension\nvariable {Ω : Type*} [MeasurableSpace Ω]\nopen scoped Classical in\nvariable (β : ℝ) (G : Ω → Set (Vertex N × Vertex N)) (D : Ω → Set (Vertex N)) (X : ℕ → Ω → Vertex N)\n  (S : ℕ → Ω → ℕ∞)\nend Extension\nend Cluster\nend StatementCheck",
+    "StatementCheck/Theorems.lean": "public import StatementCheck.Conditional\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal\nnamespace StatementCheck\nend StatementCheck",
+    "StatementCheck/Lemmas.lean": "public import RandomGames.Orientation.Fragment\npublic import RandomGames.Probability.Monotone\npublic import StatementCheck.Estimates\npublic import StatementCheck.Extension\npublic import StatementCheck.Percolation\npublic section\nopen Filter MeasureTheory ProbabilityTheory\nopen scoped ENNReal\nnamespace StatementCheck\nsection Hypercube\nvariable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure ℝ)\n  [IsProbabilityMeasure ν] (g : ∀ N, Fin N → Vertex N → Ω → ℝ) (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N))\ninclude hg in\ninclude hg in\ninclude hg in\ninclude hg in\ninclude hg in\nend Hypercube\nsection Clusters\nvariable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure ℝ)\n  [IsProbabilityMeasure ν] (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)\n  (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N))\ninclude hα hg in\nvariable {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (η : ∀ N, Vertex N → Ω → ℝ)\n  (p : ∀ N, Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (D : ∀ N, Ω → Set (Vertex N))\n  (X : ∀ N, ℕ → Ω → Vertex N) (S : ℕ → ℕ → Ω → ℕ∞)\n  (h : ∀ N, 2 ≤ N → IsConstruction P (beta ν) κ₁ κ₂ (g N) (η N) (p N) (D N) (X N) (S N))\ninclude hα hg hκ₁ h in\ninclude hα hg hκ₁ h in\ninclude hα hg hκ₁ hκ₂ h in\nend Clusters\nsection Appendix\nvariable {Ω S : Type*} {𝒢 : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n  [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S]\nend Appendix\nend StatementCheck",
+    "StatementCheck/Examples.lean": "public import StatementCheck.Existence\npublic section\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal Classical\nnamespace StatementCheck\nsection Transition\nvariable {N : ℕ}\nend Transition\nend StatementCheck"
+  },
+  "statements": [
+    {
+      "name": "Players, strategy profiles and payoffs",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 361,
+        "last_line": 361,
+        "text": "Let $N$ be a natural number which is not smaller than 2. Set $[N]:=\\{1,2,\\dots, N\\}$.   We assume throughout this paper that $\\Gamma=\\Gamma_N$ is a game with $N$ players and each player has exactly two strategies. More specifically, we set $\\mathcal {P}=[N]$ and $S_{i}=\\{0,1\\}$ for each $i\\in [N]$. Set $\\mathcal{V}_N := S_1\\times S_2\\times\\cdots\\times S_N = \\{0,1\\}^N$. For each $i\\in [N]$, let $g_i^{(N)}:\\vertices\\to \\R$ be the payoff function of player $i$. An element $u=(u_1,u_2,\\cdots, u_N)\\in \\mathcal{V}_N$ is called a \\textit{strategy profile}. For each $i \\in  [N]$, denote by $u^{(i)}$ the strategy profile that differs from $u$ exactly in the action of the $i$-th player."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "Vertex",
+          "kind": "abbrev",
+          "text": "abbrev Vertex (N : ℕ) : Type := Fin N → Bool",
+          "elaborated": "fd381f7b268eaf2fba00949ce650ca574c8ec5ed57531815dcf621a37b950518"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "change",
+          "kind": "def",
+          "text": "def change (u : Vertex N) (i : Fin N) : Vertex N := Function.update u i (!u i)",
+          "elaborated": "01f9121c380a74099e75924f23d9b527a4427db3238620f47666e1b6aef8230f"
+        }
+      ]
+    },
+    {
+      "name": "Definition 1.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 365,
+        "last_line": 368,
+        "text": "\\begin{definition}\\label{def.pne}\nA strategy profile $u\\in \\mathcal{V}_N$ is called  Pure Nash Equilibrium (PNE) of the game $\\Gamma_{N}$ if \n\t$$ g_{i}^{(N)}(u)\\ge g_{i}^{(N)}(u^{(i)}) \\text{ for all  } i \\in  [N].$$\n\\end{definition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsPNE",
+          "kind": "def",
+          "text": "def IsPNE (g : Fin N → Vertex N → ℝ) (u : Vertex N) : Prop := ∀ i, g i (change u i) ≤ g i u",
+          "elaborated": "984c0dd9f3f8a440877e791c55911e51947579641735f1eeedefc8e1eaa36db1"
+        }
+      ]
+    },
+    {
+      "name": "The Hamming distance",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 372,
+        "last_line": 374,
+        "text": "An example with two players is given in \\cref{fi:game3}.  In this example, the strategy profile $(0,0)$ is a  PNE. We can identify the game's strategies as the vertices of a hypercube $\\cube=\\parens{\\vertices,\\edges}$ where an edge connects two vertices if they differ in exactly one coordinate.  Define the \\textit{Hamming distance} $ d \\colon \\vertices\\times \\vertices \\mapsto \\{0, 1, \\ldots N\\}$ as\n$$\n d(u,v)\\coloneqq \\card{ i\\in [N]  \\colon  u_{ i }\\neq v_{ i }},"
+      },
+      "lean": []
+    },
+    {
+      "name": "Neighbours and the vertex 0",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 401,
+        "last_line": 402,
+        "text": " We write  $u\\sim v$ to denote that $u$ and $v$  are \\emph{neighbours} in $\\cube$, i.e., are connected by an edge which is equivalent to having Hamming distance one.  A subset of vertices $W\\subseteq \\vertices$ is \\textit{connected} if for any distinct vertices $u, v\\in W$ there is a path $(x_0,x_1,\\dots, x_k)$ such that $x_0=u$, $x_k=v$ and $\\{x_{i-1},x_{i}\\}\\in \\mathcal{E}_N$ for all $ i\\in [k]$. \nThe vertex $(0,0, \\ldots, 0) \\in \\vertices$ is denoted by $\\zero$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "Adj",
+          "kind": "def",
+          "text": "def Adj (u v : Vertex N) : Prop := hammingDist u v = 1",
+          "elaborated": "6815c401791118bd1feb0edbc0e1422d6d9204e288555ac8cb979588f75f1ad6"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "zero",
+          "kind": "def",
+          "text": "def zero (N : ℕ) : Vertex N := fun _ ↦ false",
+          "elaborated": "17f5c65039e636b66fa6bd1686723be772d88a4a9900115a7c203b49cbc61b2e"
+        }
+      ]
+    },
+    {
+      "name": "The partially oriented hypercube",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 404,
+        "last_line": 404,
+        "text": "In order to identify PNEs, it is sufficient to know the ranking among the payoffs and not their specific values. This suggests that it is enough to describe the game using a partially oriented hypercube $\\overrightarrow{H}(\\Gamma_N)$, as follows: to each pair of neighbours  $u,u^{(i)}$ is associated either an oriented edge pointing from $u$ to $u^{(i)}$ if $g_i^{(N)}( u) < g_i^{(N)}(u^{(i)})$, denoted by $(u, u^{(i)})$,  or an unoriented edge if $g_i^{(N)}( u) = g_i^{(N)}(u ^{(i)})$. In this context,  a PNE is a vertex $u$ of $\\overrightarrow{H}(\\Gamma_N)$ which is incident only to edges that are either unoriented or pointing towards $u$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "orientedEdges",
+          "kind": "def",
+          "text": "def orientedEdges (g : Fin N → Vertex N → ℝ) : Set (Vertex N × Vertex N) :=\n  {e | ∃ i, e.2 = change e.1 i ∧ g i e.1 < g i e.2}",
+          "elaborated": "effe6a4424a44a9c6bb28177ed81982a1e5189fce9862106636b0a4296a744ed"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "pneSet",
+          "kind": "def",
+          "text": "def pneSet (H : Set (Vertex N × Vertex N)) : Set (Vertex N) := {u | ∀ v, (u, v) ∉ H}",
+          "elaborated": "f0171e51ba95bb9191b55394f33e59c9593b4c1d75fec34d97678eb2ff524e98"
+        }
+      ]
+    },
+    {
+      "name": "Accessible vertices",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 406,
+        "last_line": 407,
+        "text": "For an oriented subgraph $\\overrightarrow{{G}}$ of $\\overrightarrow{H}(\\Gamma_N)$, we denote by $\\vertices(\\overrightarrow{{G}})$ and $\\oedges(\\overrightarrow{{G}})$ the sets of vertices and oriented edges of $\\overrightarrow{{G}}$ respectively. For a pair of distinct vertices $u, v\\in \\vertices(\\overrightarrow{{G}})$, we say that $v$ is \\textit{accessible} from $u$ in $\\overrightarrow{{G}}$ if there is an oriented path $(x_0,x_1,\\dots, x_k)$ such that $x_0=u$, $x_k=v$ and $(x_{i-1},x_{i})\\in \\oedges(\\overrightarrow{{G}})$ for all $ i\\in [k]$. We say $\\overrightarrow{{G}}$\n is \\emph{strongly connected} if every vertex is accessible from every other vertex in that graph. "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "Accessible",
+          "kind": "def",
+          "text": "def Accessible (H : Set (Vertex N × Vertex N)) (u v : Vertex N) : Prop :=\n  ∃ (k : ℕ) (x : ℕ → Vertex N), x 0 = u ∧ x k = v ∧ ∀ i < k, (x i, x (i + 1)) ∈ H",
+          "elaborated": "de6accf7fd380837e6a36df547cd5ffb4b5aacfb7f29fe7d0ca85369a9036352"
+        }
+      ]
+    },
+    {
+      "name": "Traps",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 409,
+        "last_line": 409,
+        "text": "A \\emph{trap} is a strongly connected induced oriented subgraph $\\overrightarrow{{T}}$ of  $\\overrightarrow{H}(\\Gamma_N)$ with four or more vertices, such that, for all $ u \\in \\vertices(\\overrightarrow{{T}})$ and all $v \\notin \\vertices(\\overrightarrow{{T}})$, we have that $v$ is not accessible from $u$ in $\\overrightarrow{H}(\\Gamma_N)$. As $\\cube$ is a bipartite graph, the smallest cycles of the graph are squares, i.e., cycles of length four. \\cref{fig:4-cube} shows an example of a game with four players, in which there is a trap of size six. "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsTrap",
+          "kind": "structure",
+          "text": "structure IsTrap (H : Set (Vertex N × Vertex N)) (T : Finset (Vertex N)) : Prop where\n  four_le_card : 4 ≤ T.card\n  strongly_connected : ∀ u ∈ T, ∀ v ∈ T, u ≠ v → Accessible {e ∈ H | e.1 ∈ T ∧ e.2 ∈ T} u v\n  not_accessible : ∀ u ∈ T, ∀ v ∉ T, ¬Accessible H u v",
+          "elaborated": "e24500a8e620fa530134a3647aafd291172991db3e1f68f459dca3376b961e7c"
+        }
+      ]
+    },
+    {
+      "name": "Random games",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 596,
+        "last_line": 604,
+        "text": "Consider a probability space $(\\Omega,\\mathcal{F},\\Prob)$, on which the following sequence of random games is defined. For each integer $N\\ge 2$, let {$\\Gamma_{N}$} be a game with $N$ players, each with two strategies available, and random i.i.d.\\ payoffs. Formally, the payoffs $(g_{i}^{(N)}(u))_{i\\in [N], u\\in\\vertices}$ are i.i.d. copies of a random variable $Z$. \nLet \n$$\\alpha\\coloneqq\\Prob\\parens*{Z_{1}=Z_{2}}\\quad\\text{and}\\quad\\beta \\coloneqq (1-\\alpha)/2,$$\nwhere $Z_{1}$ and $Z_{2}$ are i.i.d.\\ copies of $Z$. \n\n{We stress that the random games $(\\Gamma_N)_{N \\geq 2}$ are not necessarily independent. \nMore generally, we may consider any coupling between these games. For instance, let $(\\Gamma_N)_{N \\geq 2}$ be a sequence of random games with payoff functions defined as follows. Let $(Z_i^{x})_{i \\in \\mathbb{N},\\; x \\in \\{0,1\\}^{\\mathbb{N}}}$ be i.i.d. copies of the random variable $Z$. For each $N \\geq 2$, the payoffs in $\\Gamma_N$ are given by $g_i^{(N)}(u) = Z_i^{\\widetilde{u}}$ for $i \\in [N]$ and $u \\in \\vertices$,\nwhere $\\widetilde{u} \\in \\{0,1\\}^{\\mathbb{N}}$ has first $N$ entries equal to $u$ \nand the rest zero.}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsRandomGame",
+          "kind": "structure",
+          "text": "structure IsRandomGame (P : Measure Ω) (ν : Measure ℝ) (g : Fin N → Vertex N → Ω → ℝ) : Prop where\n  measurable : ∀ i u, Measurable (g i u)\n  indep : iIndepFun (fun a : Fin N × Vertex N ↦ g a.1 a.2) P\n  law : ∀ i u, P.map (g i u) = ν",
+          "elaborated": "3269b85e762bbe0757edfaa9b346c5244b96fda851edb4c921109dd4fa088ed9"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "alpha",
+          "kind": "def",
+          "text": "noncomputable def alpha (ν : Measure ℝ) : ℝ := (ν.prod ν).real {z | z.1 = z.2}",
+          "elaborated": "f30e253ef7874beda8b7076f5f2a135bfa9a0063532518b606b02039fcad321d"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "beta",
+          "kind": "def",
+          "text": "noncomputable def beta (ν : Measure ℝ) : ℝ := (1 - alpha ν) / 2",
+          "elaborated": "7d25e32a312433cd324007ebea2b1af826d809c311d8c52b6fa2825487a18ffd"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_alpha_eq",
+          "kind": "theorem",
+          "text": "theorem exists_alpha_eq {a : ℝ} (h0 : 0 ≤ a) (h1 : a ≤ 1) :\n    ∃ ν : Measure ℝ, IsProbabilityMeasure ν ∧ alpha ν = a :=",
+          "elaborated": "ad61829b15c8fbe8f21ad5af0c9db195ee82f046d1d8fb41689c58cae71de073"
+        }
+      ]
+    },
+    {
+      "name": "The random medium and the quenched law",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 606,
+        "last_line": 615,
+        "text": "We associate the random game ${\\Gamma_N}$ with a random partially oriented graph $\\ocube = (\\vertices, \\oedges)$, as described in the previous section. Recall that $(u, u^{(i)}) \\in \\oedges$ if and only if $g_i^{(N)}(u) < g_i^{(N)}(u^{(i)})$. {Note that this property follows from the two-action-per-player assumption.} The orientation of each edge in $\\oedges$, uniquely determined by a distinct pair of random variables $(g_{i}^{(N)}(u))_{i\\in [N], u\\in\\vertices}$, is independent of the others. The set of oriented edges $\\oedges$ can be viewed as a random medium induced by $\\Gamma_N$ on the unoriented hypercube $\\cube$.\n%We provide a proof to the edge-independent property of $\\ocube$ in the Appendix, \\cref{le: edge_indep}.\nWe denote by $\\mathbb{Z}_+$ and $\\mathbb{N}=\\mathbb{Z}_+\\setminus\\{0\\}$ respectively the set of non-negative integers and the set of natural numbers. %{\\color{red}(can we use $\\mathbb{N}^{+}$ instead?)}\nLet ${\\bf X}^{(N)}=( X_t^{(N)})_{t\\in \\Z_+}$ be a discrete-time random walk in the random medium induced by $\\Gamma_{N}$, in which its distribution is defined as follows. The process takes values in $\\mathcal{V}_N$. For each fixed outcome $\\overrightarrow{H}$ of $\\ocube$, we denote by $P_{\\overrightarrow{H}}$ the conditional probability measure corresponding to $\\mathbb P$ on the event $\\{\\ocube=\\overrightarrow{H}\\}$. The distribution of ${\\bf X}^{(N)}$ under $P_{\\overrightarrow{H}}$ is called the {\\it quenched law}.\nLet $\\mathfrak{H}_N$ be the set of all possible outcomes of $\\ocube$.\nThe distribution of ${\\bf X}^{(N)}$, which is called the {\\it annealed law}, is given by \n\\begin{equation}\\label{annealed}\n    \\Prob(\\mathbf X^{(N)}\\in A)=\\sum_{\\overrightarrow{H}\\in \\mathfrak{H}_N} P_{\\overrightarrow{H}}(\\mathbf X^{(N)}\\in A) \\mathbb P(\\ocube=\\overrightarrow{H})\n    \\end{equation}\nfor each Borel measurable subset $A$ of $\\mathcal{V}_N^{\\mathbb \\Z_+}$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "orientedCube",
+          "kind": "def",
+          "text": "def orientedCube (g : Fin N → Vertex N → Ω → ℝ) (ω : Ω) : Set (Vertex N × Vertex N) :=\n  orientedEdges fun i u ↦ g i u ω",
+          "elaborated": "7838ffea6d20d9000f597b99d787966e387a898bc8afe16547ca55bb180bf4e3"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "quenched",
+          "kind": "def",
+          "text": "noncomputable def quenched (P : Measure Ω) (G : Ω → Set (Vertex N × Vertex N)) (H : Set (Vertex N × Vertex N)) :\n    Measure Ω := ProbabilityTheory.cond P {ω | G ω = H}",
+          "elaborated": "13f570422f9ecf929ad5c79b8e027996af79e0005699e97ece0b7318d1eae003"
+        }
+      ]
+    },
+    {
+      "name": "Assumption 1.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 623,
+        "last_line": 630,
+        "text": "\\begin{assumption}\\label{assump}\nFor any fixed outcome $\\overrightarrow{H}$ of $\\ocube$, we assume that under $P_{\\overrightarrow{H}}$, the process ${\\bf X}^{(N)}$ is a time-homogeneous Markov chain taking values on $\\mathcal{V}_N$ such that $P_{\\overrightarrow{H}}(X^{(N)}_0=\\mathbf{0})=1$ and its transition probabilities satisfy the following conditions. If $x$ is a PNE in $\\overrightarrow{H}$, then $P_{\\overrightarrow{H}}(X^{(N)}_{t} = x\\;|\\; X^{(N)}_{t-1} = x)=1$. Otherwise, $P_{\\overrightarrow{H}}(X_{t}^{(N)}\\sim X^{(N)}_{t-1}|\\; X^{(N)}_{t-1} = x)=1$ and for each $y\\sim x$,\n \\begin{align}\\label{quenched}\n     P_{\\overrightarrow{H}}(X^{(N)}_{t} = y\\;|\\; X^{(N)}_{t-1} = x) \\ge \\kappa_1 N^{-\\kappa_2} \\delta_{(x, y) \\in \\overrightarrow{H}},\n     \\end{align}\n where $\\delta$ is the usual Dirac mass, $\\kappa_1$ and $\\kappa_2$ are positive constants which do not depend on $N$, $x, y$ and $\\overrightarrow{H}$. {Furthermore, we assume that for each $x\\in\\mathcal V_N$, the probabilities\n $P_{\\overrightarrow{H}}(X^{(N)}_{t}=y\\mid X^{(N)}_{t-1}=x)$, $y\\sim x$, depend on $\\overrightarrow{H}$ only through the orientations of the edges incident to $x$.}\n \\end{assumption}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsMarkovChain",
+          "kind": "structure",
+          "text": "structure IsMarkovChain (Q : Measure Ω) (X : ℕ → Ω → Vertex N) (x₀ : Vertex N) (p : Vertex N → Vertex N → ℝ) :\n    Prop where\n  start : Q {ω | X 0 ω = x₀} = 1\n  step : ∀ (t : ℕ) (x : ℕ → Vertex N), Q {ω | ∀ s ≤ t, X s ω = x s} ≠ 0 →\n    ProbabilityTheory.cond Q {ω | ∀ s ≤ t, X s ω = x s} {ω | X (t + 1) ω = x (t + 1)} =\n      ENNReal.ofReal (p (x t) (x (t + 1)))",
+          "elaborated": "24fe640422195c45305b473993781210a6bc9919ac1b8df8f59432fd611e4a03"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsAdmissible",
+          "kind": "structure",
+          "text": "structure IsAdmissible (κ₁ κ₂ : ℝ) (H : Set (Vertex N × Vertex N)) (p : Vertex N → Vertex N → ℝ) : Prop where\n  nonneg : ∀ x y, 0 ≤ p x y\n  sum_eq_one : ∀ x, ∑ y, p x y = 1\n  of_mem_pneSet : ∀ x ∈ pneSet H, p x x = 1\n  adj : ∀ x ∉ pneSet H, ∀ y, p x y ≠ 0 → Adj x y\n  le : ∀ x ∉ pneSet H, ∀ y, Adj x y → (x, y) ∈ H → κ₁ * (N : ℝ) ^ (-κ₂) ≤ p x y",
+          "elaborated": "8ca138330510ca660b339a23796ae6e87c51c9f59bc5a1a35e4cffcacfe82b87"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "AreTransitionProbabilities",
+          "kind": "structure",
+          "text": "structure AreTransitionProbabilities (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Vertex N × Vertex N))\n    (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) : Prop where\n  admissible : ∀ H, P {ω | G ω = H} ≠ 0 → IsAdmissible κ₁ κ₂ H (p H)\n  congr : ∀ H H', P {ω | G ω = H} ≠ 0 → P {ω | G ω = H'} ≠ 0 → ∀ x,\n    (∀ y, Adj x y → ((x, y) ∈ H ↔ (x, y) ∈ H') ∧ ((y, x) ∈ H ↔ (y, x) ∈ H')) →\n    ∀ y, Adj x y → p H x y = p H' x y",
+          "elaborated": "75e8351077e78fce4562b21f61ea6e7815e94552d9a6a7d582ad81f5623cddb9"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "SatisfiesAssumption",
+          "kind": "def",
+          "text": "def SatisfiesAssumption (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Vertex N × Vertex N)) (X : ℕ → Ω → Vertex N) :\n    Prop :=\n  ∃ p, AreTransitionProbabilities P κ₁ κ₂ G p ∧\n    ∀ H, P {ω | G ω = H} ≠ 0 → IsMarkovChain (quenched P G H) X (zero N) (p H)",
+          "elaborated": "cebf2ae1131e0ae07a56b904ce0d22328e9e4d2925d6d57bdbadbb48279c9a17"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsAdmissibleFamily",
+          "kind": "def",
+          "text": "def IsAdmissibleFamily (κ₁ κ₂ : ℝ) (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) : Prop :=\n  (∀ g : Fin N → Vertex N → ℝ, IsAdmissible κ₁ κ₂ (orientedEdges g) (p (orientedEdges g))) ∧\n  ∀ g g' : Fin N → Vertex N → ℝ, ∀ x,\n    (∀ y, Adj x y → ((x, y) ∈ orientedEdges g ↔ (x, y) ∈ orientedEdges g') ∧\n      ((y, x) ∈ orientedEdges g ↔ (y, x) ∈ orientedEdges g')) →\n    ∀ y, Adj x y → p (orientedEdges g) x y = p (orientedEdges g') x y",
+          "elaborated": "f72a936eb5245734f65a544ee88220a924fc6b9adae71dd702e600af9e48f9dc"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "SatisfiesConditionalAssumption",
+          "kind": "structure",
+          "text": "structure SatisfiesConditionalAssumption (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Vertex N × Vertex N))\n    (X : ℕ → Ω → Vertex N) : Prop where\n  start : ∀ H, P {ω | G ω = H} ≠ 0 → quenched P G H {ω | X 0 ω = zero N} = 1\n  markov : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ (t : ℕ) (x : ℕ → Vertex N), quenched P G H {ω | ∀ s ≤ t, X s ω = x s} ≠ 0 →\n    ∀ y, ProbabilityTheory.cond (quenched P G H) {ω | ∀ s ≤ t, X s ω = x s} {ω | X (t + 1) ω = y} =\n      ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x t} {ω | X (t + 1) ω = y}\n  homogeneous : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t t' x, quenched P G H {ω | X t ω = x} ≠ 0 →\n    quenched P G H {ω | X t' ω = x} ≠ 0 → ∀ y,\n    ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = y} =\n      ProbabilityTheory.cond (quenched P G H) {ω | X t' ω = x} {ω | X (t' + 1) ω = y}\n  of_mem_pneSet : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t, ∀ x ∈ pneSet H, quenched P G H {ω | X t ω = x} ≠ 0 →\n    ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = x} = 1\n  adj : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t, ∀ x ∉ pneSet H, quenched P G H {ω | X t ω = x} ≠ 0 →\n    ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | Adj (X (t + 1) ω) (X t ω)} = 1\n  le : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t, ∀ x ∉ pneSet H, quenched P G H {ω | X t ω = x} ≠ 0 →\n    ∀ y, Adj x y → (x, y) ∈ H → ENNReal.ofReal (κ₁ * (N : ℝ) ^ (-κ₂)) ≤\n      ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = y}\n  congr : ∀ H H', P {ω | G ω = H} ≠ 0 → P {ω | G ω = H'} ≠ 0 → ∀ t t' x, quenched P G H {ω | X t ω = x} ≠ 0 →\n    quenched P G H' {ω | X t' ω = x} ≠ 0 →\n    (∀ y, Adj x y → ((x, y) ∈ H ↔ (x, y) ∈ H') ∧ ((y, x) ∈ H ↔ (y, x) ∈ H')) →\n    ∀ y, Adj x y → ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = y} =\n      ProbabilityTheory.cond (quenched P G H') {ω | X t' ω = x} {ω | X (t' + 1) ω = y}",
+          "elaborated": "caef18c9f6a7ebf213ad936cfd771653a40f1752d94e5120d96d89aeada39762"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "assumption_formulations",
+          "kind": "theorem",
+          "text": "theorem assumption_formulations {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) {N : ℕ} (hN : 2 ≤ N) (g : Fin N → Vertex N → Ω → ℝ)\n    (hg : IsRandomGame P ν g) (X : ℕ → Ω → Vertex N) (hX : ∀ t, Measurable (X t)) (κ₁ κ₂ : ℝ) :\n    SatisfiesAssumption P κ₁ κ₂ (orientedCube g) X ↔ SatisfiesConditionalAssumption P κ₁ κ₂ (orientedCube g) X :=",
+          "elaborated": "3589ce675474fee60a988ca7975eb974bac52e004a80aa09f066512ad25d7b18"
+        }
+      ]
+    },
+    {
+      "name": "Example 1.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 634,
+        "last_line": 635,
+        "text": "\\begin{example}  It is clear that the simple random walk (SRW) on the unoriented hypercube $\\cube$ satisfies  \\cref{assump}. \n\\end{example}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "simpleWalk",
+          "kind": "def",
+          "text": "noncomputable def simpleWalk (H : Set (Vertex N × Vertex N)) (x y : Vertex N) : ℝ :=\n  if x ∈ pneSet H then (if y = x then 1 else 0) else if Adj x y then (N : ℝ)⁻¹ else 0",
+          "elaborated": "c6919cb4c99a3f1f2081650fa55aa32a345b65d8d5bde2d707c3915df5cf7315"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "simpleWalk_isAdmissible",
+          "kind": "theorem",
+          "text": "theorem simpleWalk_isAdmissible (hN : 1 ≤ N) : IsAdmissibleFamily 1 1 (simpleWalk (N := N)) :=",
+          "elaborated": "a8da36fdd59285683c86d1ebf954c0557017f97fed6839a528baa0f199b122e3"
+        }
+      ]
+    },
+    {
+      "name": "Example 1.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 636,
+        "last_line": 647,
+        "text": "\\begin{example}  The class of processes described in \\cref{assump} includes the following random walk on the (unoriented) connected component of $\\ocube$ containing $\\mathbf{0}$. Let $\\lambda_N\\in (0,1]$ be a parameter such that $\\lambda_N\\ge \\kappa_1 N^{-\\kappa_2}$ for some positive constants $\\kappa_1$ and $\\kappa_2$. Assume that, under the quenched law, the transition probabilities are given by\n    $$P_{\\overrightarrow{H}}\\bigl(X_t^{(N)}=y \\,\\big|\\, X_{t-1}^{(N)}=x\\bigr)\n=\n\\frac{\n\\lambda_N \\delta_{(x,y)\\in\\overrightarrow{H}}\n+\n(1-\\lambda_N)\\delta_{(y,x)\\in\\overrightarrow{H}}\n}{\n\\lambda_N \\deg_{\\mathrm{out}}(x)+(1-\\lambda_N)\\deg_{\\mathrm{in}}(x)\n},$$\nwhenever $x$ is not a PNE, where $\\deg_{\\mathrm{out}}(x)$ and $\\deg_{\\mathrm{in}}(x)$ denote, respectively, the number of outward directed edges from $x$ and the number of inward directed edges to $x$. In other words, when the process is not at a PNE, it moves along an outward directed edge with probability $\\lambda_N$ and along an inward directed edge with probability $1-\\lambda_N$. In particular, when $\\lambda_N=1$, the process reduces to BRD, that is, it follows only outward directed edges, which correspond to best responses. {When $\\lambda_N\\in(0,1)$, the process is no longer identical to BRD, since it is also allowed to move against the orientation. In that case, traps are not necessarily absorbing. However, in the regime where $\\lambda_N$ is close to $1$ as $N\\to\\infty$, traps may act as metastable regions: once the process enters one, the time required to leave it can be very large. Therefore, entering a trap before reaching a PNE may still substantially delay the hitting time of a PNE.}\n\\end{example}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "biasedWalk",
+          "kind": "def",
+          "text": "noncomputable def biasedWalk (lam : ℝ) (H : Set (Vertex N × Vertex N)) (x y : Vertex N) : ℝ :=\n  if x ∈ pneSet H then (if y = x then 1 else 0)\n  else (lam * (if (x, y) ∈ H then 1 else 0) + (1 - lam) * (if (y, x) ∈ H then 1 else 0)) /\n    (lam * {z | (x, z) ∈ H}.ncard + (1 - lam) * {z | (z, x) ∈ H}.ncard)",
+          "elaborated": "2f3e138ccceabc58976e1c3ef29133eaee6d6342b6788dac2610e8946e9e89eb"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "biasedWalk_isAdmissible",
+          "kind": "theorem",
+          "text": "theorem biasedWalk_isAdmissible (hN : 1 ≤ N) {κ₁ κ₂ lam : ℝ} (hκ₁ : 0 < κ₁) (h0 : 0 < lam) (h1 : lam ≤ 1)\n    (hlam : κ₁ * (N : ℝ) ^ (-κ₂) ≤ lam) : IsAdmissibleFamily κ₁ (κ₂ + 1) (biasedWalk (N := N) lam) :=",
+          "elaborated": "557af1effe70307936a0d6bf0cf7adb35a4957c5d63d2d44bbaad36b20d8693f"
+        }
+      ]
+    },
+    {
+      "name": "The hitting times of the PNEs and of the traps",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 660,
+        "last_line": 663,
+        "text": "Define $\\pne_{N}$ to be the set of PNEs in $\\ocube$.{ In particular $\\pne_{N}$ is a random subset of $\\vertices$}.  Let \n$$\\tau^{(N)} := \\inf\\{t \\colon X_t^{(N)} \\in  \\pne_{N}\\}$$ \nbe the first hitting time of the process  $\\mathbf{X}^{(N)} $ to a PNE. Let $$\\xi^{(N)} := \\inf\\{t \\colon  X_t^{(N)} \\in  \\vertices(\\overrightarrow{\\trap}) \\text{ for some trap } \\overrightarrow{\\trap} \\text{ of } \\ocube\\}$$ \nbe the first time the process $\\mathbf{X}^{(N)} $ hits a trap."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "hittingTime",
+          "kind": "def",
+          "text": "noncomputable def hittingTime (A : Set (Vertex N)) (x : ℕ → Vertex N) : ℕ∞ := ⨅ (t : ℕ) (_ : x t ∈ A), (t : ℕ∞)",
+          "elaborated": "7f58b3cb74f2464aacbb69196d2fb9a77b6230ecb982469236be253d31aacc1d"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "pneTime",
+          "kind": "def",
+          "text": "noncomputable def pneTime (G : Ω → Set (Vertex N × Vertex N)) (X : ℕ → Ω → Vertex N) (ω : Ω) : ℕ∞ :=\n  hittingTime (pneSet (G ω)) fun t ↦ X t ω",
+          "elaborated": "45bc373b786225411e4842126f2822e2f162e33931ce223f7ee295586a6a0f67"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "trapVertices",
+          "kind": "def",
+          "text": "def trapVertices (H : Set (Vertex N × Vertex N)) : Set (Vertex N) := {v | ∃ T, IsTrap H T ∧ v ∈ T}",
+          "elaborated": "bac24ac9939c5f22afb7c270e466adc6c4d69e159a329aa86416a072513ad64c"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "trapTime",
+          "kind": "def",
+          "text": "noncomputable def trapTime (G : Ω → Set (Vertex N × Vertex N)) (X : ℕ → Ω → Vertex N) (ω : Ω) : ℕ∞ :=\n  hittingTime (trapVertices (G ω)) fun t ↦ X t ω",
+          "elaborated": "c0b27285580a69220459c27d19aa848fe1939cdf46f9991ba10a3ac3d5cca514"
+        }
+      ]
+    },
+    {
+      "name": "Events with high probability",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 666,
+        "last_line": 671,
+        "text": "We say that a sequence of events $(A_N)_N\\subset \\Omega$ holds \n\\begin{itemize}\n    \\item \\textit{with small probability} (w.s.p.) if $ \\sum_{N=1}^{\\infty} \\Prob(A_N)<\\infty;$\n    \\item \\textit{with high probability} (w.h.p.) if the sequence of complements $(A^c_N)_N$ holds w.s.p.\n\\end{itemize}\n{By the first Borel-Cantelli lemma, if the sequence $(A_N)_N$ holds w.h.p.,  then there exists a sufficiently large (random) $N_0$ such that $A_N$ occurs for all $N \\ge N_0$.}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "WithHighProbability",
+          "kind": "def",
+          "text": "def WithHighProbability (P : Measure Ω) (A : ℕ → Set Ω) : Prop := ∑' N : {N : ℕ // 2 ≤ N}, P (A N)ᶜ < ∞",
+          "elaborated": "62fce5ca6310d75c6310644d4d55e2ebabe452683f6457c9e0d235d615a79956"
+        }
+      ]
+    },
+    {
+      "name": "Theorem 1.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 678,
+        "last_line": 679,
+        "text": "\\begin{theorem}\\label{th:BRD} Let $\\alpha\\in (0,1)$, i.e., $\\beta\\in (0, 1/2)$. {Assume that for each $N$, the quenched law of the process $\\mathbf{X}^{(N)}$ satisfies \\cref{assump}.} Then the sequence of events $({\\tau^{(N)}<\\xi^{(N)}})_{N\\ge 2}$ holds w.h.p. Consequently, almost surely there exists a random $N_0$ such that for every $N\\ge N_0$, the process $\\mathbf{X}^{(N)}$ hits a PNE before hitting any trap.\n\\end{theorem} "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_3",
+          "kind": "theorem",
+          "text": "theorem theorem_1_3 {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)\n    (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N)) (X : ∀ N, ℕ → Ω → Vertex N)\n    (hX : ∀ N, 2 ≤ N → ∀ t, Measurable (X N t)) (κ₁ κ₂ : ℝ) (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂)\n    (h : ∀ N, 2 ≤ N → SatisfiesAssumption P κ₁ κ₂ (orientedCube (g N)) (X N)) :\n    WithHighProbability P (fun N ↦ {ω | pneTime (orientedCube (g N)) (X N) ω < trapTime (orientedCube (g N)) (X N) ω}) ∧\n      ∀ᵐ ω ∂P, ∃ N₀ ≥ 2, ∀ N ≥ N₀,\n        pneTime (orientedCube (g N)) (X N) ω < trapTime (orientedCube (g N)) (X N) ω :=",
+          "elaborated": "148523ad8161bae5b34154fe8ac9342dd327455919dee92c9f51abb6f3f4b952"
+        },
+        {
+          "file": "StatementCheck/Theorems.lean",
+          "name": "theorem_1_3_conditional",
+          "kind": "theorem",
+          "text": "theorem theorem_1_3_conditional {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)\n    (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N)) (X : ∀ N, ℕ → Ω → Vertex N)\n    (hX : ∀ N, 2 ≤ N → ∀ t, Measurable (X N t)) (κ₁ κ₂ : ℝ) (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂)\n    (h : ∀ N, 2 ≤ N → SatisfiesConditionalAssumption P κ₁ κ₂ (orientedCube (g N)) (X N)) :\n    WithHighProbability P (fun N ↦ {ω | pneTime (orientedCube (g N)) (X N) ω < trapTime (orientedCube (g N)) (X N) ω}) ∧\n      ∀ᵐ ω ∂P, ∃ N₀ ≥ 2, ∀ N ≥ N₀,\n        pneTime (orientedCube (g N)) (X N) ω < trapTime (orientedCube (g N)) (X N) ω :=",
+          "elaborated": "861ffbc7832d1d8f03acec2b4c0de8879672f515ea43239961a3f30dd92942d2"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_process",
+          "kind": "theorem",
+          "text": "theorem exists_process (ν : Measure ℝ) [IsProbabilityMeasure ν] {κ₁ κ₂ : ℝ}\n    (p : ∀ N, Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ)\n    (hp : ∀ N, 2 ≤ N → IsAdmissibleFamily κ₁ κ₂ (p N)) :\n    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)\n      (X : ∀ N, ℕ → Ω → Vertex N), IsProbabilityMeasure P ∧ (∀ N, 2 ≤ N → IsRandomGame P ν (g N)) ∧\n        (∀ N, 2 ≤ N → ∀ t, Measurable (X N t)) ∧\n        ∀ N, 2 ≤ N → SatisfiesAssumption P κ₁ κ₂ (orientedCube (g N)) (X N) :=",
+          "elaborated": "082a559c647ceb42ed7961040ae591f3769df265c3270f2719ab2286881efb8d"
+        }
+      ]
+    },
+    {
+      "name": "The vertices that are accessible from 0, and those from which 0 is accessible",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 721,
+        "last_line": 722,
+        "text": "$$\\olargo=\\{v\\in \\vertices:  \\text{ there exists an oriented path in $\\ocube$ starting from $\\mathbf 0$ to $v$}\\}\\cup\\{\\mathbf{0}\\},$$\nand $$\\rlargo=\\{v\\in \\vertices:  \\text{ there exists an oriented path in $\\ocube$ starting from $v$ to $\\mathbf 0$}\\}\\cup\\{\\mathbf{0}\\}.$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "fromZero",
+          "kind": "def",
+          "text": "def fromZero (H : Set (Vertex N × Vertex N)) : Set (Vertex N) := {v | Accessible H (zero N) v} ∪ {zero N}",
+          "elaborated": "618b8ae440ae7d1ef861033ef4abcdb89c66750c00eec7e59a1a6cfdd0c706d4"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "toZero",
+          "kind": "def",
+          "text": "def toZero (H : Set (Vertex N × Vertex N)) : Set (Vertex N) := {v | Accessible H v (zero N)} ∪ {zero N}",
+          "elaborated": "a88abf030bcf2f76f0bd9cfdbb01909a25d341fa9e4de26e09340ed45dcd3dc3"
+        }
+      ]
+    },
+    {
+      "name": "Definition 2.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 727,
+        "last_line": 729,
+        "text": "\\begin{definition}\\label{def.perc}\nFix a  parameter $\\beta\\in(0,1)$.  Each edge in $\\cube$ is \\emph{open} with probability $\\beta$ independently of other edges, and is \\emph{closed} otherwise. The random subgraph with vertex set $\\vertices$, obtained by deleting the closed edges, is called \\textit{bond percolation} with parameter $\\beta$. \n\\end{definition} "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "cubeEdges",
+          "kind": "def",
+          "text": "def cubeEdges (N : ℕ) : Set (Sym2 (Vertex N)) := {e | ∃ u v, Adj u v ∧ e = s(u, v)}",
+          "elaborated": "4c105f6a4965c7cf8be0e69d7d0c764d6d8421b170a6bcc74dc94b952d9ced90"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsBondPercolation",
+          "kind": "structure",
+          "text": "structure IsBondPercolation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (β : ℝ)\n    (B : Ω → Set (Sym2 (Vertex N))) : Prop where\n  subset : ∀ ω, B ω ⊆ cubeEdges N\n  measurableSet : ∀ e ∈ cubeEdges N, MeasurableSet {ω | e ∈ B ω}\n  measure_mem : ∀ e ∈ cubeEdges N, P {ω | e ∈ B ω} = ENNReal.ofReal β\n  indep : iIndepSet (fun e : cubeEdges N ↦ {ω | e.1 ∈ B ω}) P",
+          "elaborated": "73c8b007d48e00ce9698e7a17c08cbe3d79bced4b24bd21a638c2c09ed505701"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_percolation",
+          "kind": "theorem",
+          "text": "theorem exists_percolation (ν : Measure ℝ) [IsProbabilityMeasure ν] {β : ℝ} (h0 : 0 ≤ β) (h1 : β ≤ 1) :\n    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)\n      (B : ∀ N, Ω → Set (Sym2 (Vertex N))), IsProbabilityMeasure P ∧ (∀ N, 2 ≤ N → IsRandomGame P ν (g N)) ∧\n        (∀ N, 2 ≤ N → IsBondPercolation P β (B N)) ∧\n        ∀ N, 2 ≤ N → IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) (B N) P :=",
+          "elaborated": "eb610e2cdd20f40d33dc87672957418e7b910448f3c1bc64f0abfd5f7d10635a"
+        }
+      ]
+    },
+    {
+      "name": "The coupling with a bond percolation (2.1)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 733,
+        "last_line": 751,
+        "text": "Recall that we assume $\\beta=(1-\\alpha)/2\\in (0,1/2]$ as $\\alpha\\in [0,1)$. Define the process \n\t\\begin{equation*}\\label{eq:Pk+1}\n\t\\mathcal{Q}_{1}=\\braces{\\mathbf{0}}\\text{ and, for each }k\\in\\N,\\\n\t\\mathcal{Q}_{k+1}=\\mathcal{Q}_{k}\\cup\\big\\{ v\\in \\mathcal{Q}_{k}^c : \\exists u\\in \\mathcal{Q}_{k} \\text{ such that } (v,u)\\in\\oedges \\big\\} .\n\t\\end{equation*}\nStart with a bond percolation on $\\cube$ with parameter $\\beta$ that is independent of the random variables $(g_{i}^{(N)}(u))_{i\\in [N], u\\in\\vertices}$. \nCall the resulting graph $\\mathcal{B}_{1}$.\tFor every $k\\in \\N$ we will update $\\mathcal{B}_{k}$ by changing the status of some edges at each stage,  in such a way that  $\\mathcal{B}_{k+1}$ is still a bond percolation with parameter $\\beta$. For each edge $e \\in \\edges$, we define $\\mathcal{B}_{k}[e]$ the status (open or closed) of edge $e$ in $\\mathcal{B}_{k}$. \n\tWe obtain  $\\mathcal{B}_{k+1}$ from  $\\mathcal{B}_{k}$,  by updating \\emph{all and only} the edges  in  $\\edges$ that connect an element of $\\mathcal{Q}_{k}$ to an element of $\\mathcal{Q}_{k}^c$. \n\tMore precisely, for any $u \\in \\mathcal{Q}_{k}$ and any  $w \\in \\mathcal{Q}_{k}^c$, with $u \\sim w$, set\n\t\\begin{equation*}\\label{eq:Bk+1}\n\t\\mathcal{B}_{k+1}[u, w] = \n\t\\begin{cases}\n\t\\text{open,} & \\text{if } (w, u)\\in \\oedges,\\\\\n\t\\text{closed,} & \\text{otherwise};\n\t\\end{cases}\n\t\\end{equation*}\n\tfor all other edges $e \\in \\edges$, we have $\\mathcal{B}_{k+1}[e] = \\mathcal{B}_{k}[e]$.\n \nSet $\\mathcal{B}^{\\beta}_N:=\\mathcal{B}_{2^N}$. We note that $\\mathcal{B}^{\\beta}_{N}$ is not necessarily connected. Let $\\mathcal{L}^{\\beta,\\mathbf{0}}_N$ be the set of vertices in the connected component of the percolation graph $\\mathcal{B}^{\\beta}_N$ that contains $\\mathbf{0}$. By construction, we notice that $\\mathcal{Q}_{2^N}$ is exactly equal to $\\mathcal{L}^{\\beta,\\mathbf{0}}_N$ and that \\begin{align}\\label{o.comp}\\mathcal{L}^{\\beta,\\mathbf{0}}_N = \\overleftarrow{\\mathcal{L}}^{\\beta,\\mathbf{0}}_N.\\end{align} "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "explored",
+          "kind": "def",
+          "text": "def explored (H : Set (Vertex N × Vertex N)) : ℕ → Set (Vertex N)\n  | 0 => {zero N}\n  | k + 1 => explored H k ∪ {v | v ∉ explored H k ∧ ∃ u ∈ explored H k, (v, u) ∈ H}",
+          "elaborated": "2ed57855d5f8659d796c35968e2624272f61b393330d9999c02d13fd338f9015"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "updated",
+          "kind": "def",
+          "text": "def updated (H : Set (Vertex N × Vertex N)) (b : Set (Sym2 (Vertex N))) : ℕ → Set (Sym2 (Vertex N))\n  | 0 => b\n  | k + 1 =>\n    {e ∈ updated H b k | ¬∃ u ∈ explored H k, ∃ w ∉ explored H k, Adj u w ∧ e = s(u, w)} ∪\n      {e | ∃ u ∈ explored H k, ∃ w ∉ explored H k, Adj u w ∧ e = s(u, w) ∧ (w, u) ∈ H}",
+          "elaborated": "97636a01e97ec9b6768081cced5ff0cb0f5d06a9a2a9244d77e0ad9be9f34a28"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "coupledPercolation",
+          "kind": "def",
+          "text": "def coupledPercolation (H : Set (Vertex N × Vertex N)) (b : Set (Sym2 (Vertex N))) : Set (Sym2 (Vertex N)) :=\n  updated H b (2 ^ N - 1)",
+          "elaborated": "b3f1b5eb468351f7455fd844fc7a89767739bd1798ebda9dcd4e955f92079bc7"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "component",
+          "kind": "def",
+          "text": "def component (b : Set (Sym2 (Vertex N))) (v : Vertex N) : Set (Vertex N) :=\n  {w | (SimpleGraph.fromEdgeSet b).Reachable v w}",
+          "elaborated": "bcdb67a5ff586e7f3bf7a86838f77dbf3a6263458e5ef826b11fc6788ace7c9b"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "coupling",
+          "kind": "theorem",
+          "text": "theorem coupling (hα : alpha ν ∈ Set.Ico (0 : ℝ) 1) {N : ℕ} (hN : 2 ≤ N) (B : Ω → Set (Sym2 (Vertex N)))\n    (hB : IsBondPercolation P (beta ν) B) (hind : IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) B P) :\n    IsBondPercolation P (beta ν) (fun ω ↦ coupledPercolation (orientedCube (g N) ω) (B ω)) ∧\n      ∀ ω, component (coupledPercolation (orientedCube (g N) ω) (B ω)) (zero N) = toZero (orientedCube (g N) ω) :=",
+          "elaborated": "000f68e39fd3d82f707bbafd311b5fb1921750f0b36010daa5354e1e300afbb1"
+        }
+      ]
+    },
+    {
+      "name": "The largest component",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 754,
+        "last_line": 754,
+        "text": " The coupling allows us to give a detailed description of the geometry of PNEs. Denote by $\\ularg$ the set of vertices in the largest connected component of the percolation $\\mathcal{B}^{\\beta}_{N}$. {The following result strengthens Proposition~2 in \\cite{amiet2019pure}, stating that $\\rlargo$ coincides with $\\ularg$ with high probability.}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsLargestComponent",
+          "kind": "def",
+          "text": "def IsLargestComponent (b : Set (Sym2 (Vertex N))) (L : Set (Vertex N)) : Prop :=\n  (∃ v, L = component b v) ∧ ∀ v, (component b v).ncard ≤ L.ncard",
+          "elaborated": "82cb6f23a64fddd47851371788e36bbfb0708746e64f4af23f85d496b69ef11e"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 758,
+        "last_line": 762,
+        "text": "\\begin{lemma}\n\\label{le:finally}  \nAssume that $\\alpha \\in [0,1)$, i.e. $\\beta \\in (0, 1/2]$. There exists a constant $\\theta\\in(0,1)$ such that for large enough $N$, \n$$\\Prob\\big(\\ularg \\neq \\rlargo\\big)\\le \\theta^{N}.$$ \n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_2_2",
+          "kind": "theorem",
+          "text": "theorem lemma_2_2 (hα : alpha ν ∈ Set.Ico (0 : ℝ) 1) (B : ∀ N, Ω → Set (Sym2 (Vertex N)))\n    (hB : ∀ N, 2 ≤ N → IsBondPercolation P (beta ν) (B N))\n    (hind : ∀ N, 2 ≤ N → IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) (B N) P) :\n    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,\n      P.real {ω | ∃ L, IsLargestComponent (coupledPercolation (orientedCube (g N) ω) (B N ω)) L ∧\n        L ≠ toZero (orientedCube (g N) ω)} ≤ θ ^ N :=",
+          "elaborated": "93684492fd0a88dd71ba974c8c6da269ab9032b4347f72aaa2a0a421a25d1be5"
+        }
+      ]
+    },
+    {
+      "name": "Balls and the number m_beta",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 796,
+        "last_line": 798,
+        "text": "For $r\\in \\R$ and $v\\in \\mathcal{V}_N$, set $\\text{Ball}_r(v)=\\{u\\in \\mathcal{V}_N : d(u,v)\\le r\\},$\nwhere we recall that $d$ is the {Hamming distance} on $\\mathcal{H}_N$. Let\n$$m_{\\beta}\\coloneqq\\floor*{(-\\log_2(1-\\beta))^{-1}}.$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "ball",
+          "kind": "def",
+          "text": "def ball (r : ℝ) (v : Vertex N) : Set (Vertex N) := {u | (hammingDist u v : ℝ) ≤ r}",
+          "elaborated": "b0c5427fd2033a2ecfd1a5060c93bc625e5342de6dc5004310b9882bfd43a0d0"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "mBeta",
+          "kind": "def",
+          "text": "noncomputable def mBeta (β : ℝ) : ℕ := ⌊(-Real.logb 2 (1 - β))⁻¹⌋₊",
+          "elaborated": "ffb8b724d709ba2b312670343941054bcd3f2b388a1439663c8863dd7e3b869a"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 806,
+        "last_line": 816,
+        "text": "\\begin{lemma}\n\\label{le:McD2}\nFix $\\beta \\in (0, 1/2]$.  \nThere exist $\\delta>0$ and $\\theta\\in (0,1)$ such that for large enough $N$,\n\\begin{align}\n\\label{smallball1} \n     \\mathbb{P}\\left(\\exists\\; v \\colon \\card{\\ball_{\\delta N}(v)\\setminus\\rlargo} > m_{\\beta} \\right) &\\le \\theta^N\\quad \\text{and}\\\\\n     \\label{smallball2}\n    \\mathbb{P}\\left(\\exists\\; v \\colon \\card{\\ball_{\\delta N}(v)\\setminus\\olargo}  > m_{\\beta}\\right) &\\le \\theta^N.\n\\end{align}\n\\end{lemma}\t"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_2_3",
+          "kind": "theorem",
+          "text": "theorem lemma_2_3 (hα : alpha ν ∈ Set.Ico (0 : ℝ) 1) :\n    ∃ δ > 0, ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N : ℕ in atTop,\n      P.real {ω | ∃ v, mBeta (beta ν) < (ball (δ * N) v \\ toZero (orientedCube (g N) ω)).ncard} ≤ θ ^ N ∧\n      P.real {ω | ∃ v, mBeta (beta ν) < (ball (δ * N) v \\ fromZero (orientedCube (g N) ω)).ncard} ≤ θ ^ N :=",
+          "elaborated": "a1e81e4b5150eaa87f309abcdb48f657d91fb054dcbe23a4e66a947e1b33407d"
+        }
+      ]
+    },
+    {
+      "name": "The absorbing sets (2.8)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 830,
+        "last_line": 838,
+        "text": "\t\\Abso_{N}&:=\\big\\{\\mathcal{U}\\subseteq\\vertices\\colon \\text{either }\\mathcal{U}=\\{v\\}\\text{ for some }v\\in\\pne_{N} \\text{or } \\mathcal{U}=\\vertices(\\overrightarrow{\\trap})\n\\\\\\nonumber &\\quad \\text{for some trap }\\overrightarrow{\\trap} \\text{ of }\\ocube\\big\\},\\\\ \\label{Abso.star}\n \\Abso^*_N&\\coloneqq \\big\\{\\mathcal{U}\\subseteq\\vertices\\colon \\mathcal{U}\\in \\Abso_{N}\\text{ and }\\card{\\mathcal{U}}\\le m_{\\beta}\\big\\}\n \\quad\\text{and}\\\\ \\nonumber\n {\\sf Trap}_N^*\n&:=\n\\Abso_N^*\\setminus \\{\\{v\\}:v\\in\\pne_N\\},\n\\end{align}\nwhere the elements of $\\Abso_N$ are referred to as the \\textit{absorbing sets}. Accordingly, $\\Abso_N^*$ denotes the collection of absorbing sets of size at most $m_\\beta$, and ${\\sf Trap}_N^*$ denotes the subcollection of non-singleton elements, that is, the traps of size  at least four and at most $m_\\beta$."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "absorbingSets",
+          "kind": "def",
+          "text": "def absorbingSets (H : Set (Vertex N × Vertex N)) : Set (Finset (Vertex N)) :=\n  {U | (∃ v ∈ pneSet H, U = {v}) ∨ IsTrap H U}",
+          "elaborated": "09eef8b38ffe8d68c739de1adb4a9a7d630e6940b80978cb1f7adf3dca6349e3"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "smallAbsorbingSets",
+          "kind": "def",
+          "text": "def smallAbsorbingSets (β : ℝ) (H : Set (Vertex N × Vertex N)) : Set (Finset (Vertex N)) :=\n  {U ∈ absorbingSets H | U.card ≤ mBeta β}",
+          "elaborated": "4eced898c309c07178821fda3f51526aa6967a4b833df774a61087ee848aaf42"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 842,
+        "last_line": 845,
+        "text": "\\begin{lemma}\\label{le: GinFrag} Assume that $\\alpha\\in (0,1)$. There exists a constant $\\theta\\in (0,1)$ such that for large enough $N$,\n$$ \\Prob\\Big(  \\exists\\ \\mathcal{U} \\in \\Abso_{N} \\colon \n  \\mathcal{U} \\cap  \\rlargo\\neq \\emptyset \\Big)\\le \\theta^N.$$\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_2_4",
+          "kind": "theorem",
+          "text": "theorem lemma_2_4 (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) :\n    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,\n      P.real {ω | ∃ U ∈ absorbingSets (orientedCube (g N) ω),\n        ((U : Set (Vertex N)) ∩ toZero (orientedCube (g N) ω)).Nonempty} ≤ θ ^ N :=",
+          "elaborated": "0e50d739fd9b636e212b77a4f25881c9ea225b001e91d0c85ddb99e07ff6c445"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 2.5",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 894,
+        "last_line": 899,
+        "text": "\\begin{lemma}\\label{co:impoimpo}\nFix $\\alpha\\in (0,1)$. There exists a constant $\\theta\\in (0,1)$ such that for large enough $N$,\n$$\n\\Prob\\Big(\\Abso_{N} \\neq  \\Abso^*_N\\Big)\\le\\theta^N.\n$$\n\\end{lemma} "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_2_5",
+          "kind": "theorem",
+          "text": "theorem lemma_2_5 (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) :\n    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,\n      P.real {ω | absorbingSets (orientedCube (g N) ω) ≠ smallAbsorbingSets (beta ν) (orientedCube (g N) ω)} ≤\n        θ ^ N :=",
+          "elaborated": "246d4cd126eabbea52454775e36bd7d4b943de81352c715c21089dc6c7ccfe1c"
+        }
+      ]
+    },
+    {
+      "name": "The strong construction of the process",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 921,
+        "last_line": 935,
+        "text": "Let $\\mathsf{vec}(\\edges)=\\{(u,v), (v,u) : \\{u,v\\}\\in \\edges \\}$ denote the set of all possible oriented edges. Let $(\\chi^{\\vec{e}}_{k})_{k\\in\\Z_+, \\vec{e}\\in \\mathsf{vec}(\\edges)}$ be a collection of independent exponential random variables with parameter 1, which are  independent of $(g_{i}^{(N)}(u))_{i\\in [N], u\\in\\vertices}$. For a fixed outcome $\\overrightarrow{H}$ of $\\ocube$,\nlet $(p_{\\overrightarrow{H}}(x,y))_{(x,y)\\in \\mathsf{vec}(\\edges)}$ be a transition probability matrix such that if $x$ is not a PNE in $\\overrightarrow{H}$ then \n$$p_{\\overrightarrow{H}}(x,y)\\ge \\kappa_1{N}^{-\\kappa_2} \\delta_{(x,y)\\in \\overrightarrow{H}},$$\notherwise $p_{\\overrightarrow{H}}(x,x)=1$.\nWe assume that for each $x\\in\\vertices$, the probabilities $p_{\\overrightarrow H}(x,y)$, $y\\sim x$, depend on $\\overrightarrow H$ only through the orientations of the edges incident to $x$.\n\nSet the initial state $ X_0^{(N)} = \\mathbf{0}$. Assume that $\\ocube = \\overrightarrow{H}$ and $X^{(N)}_{t}=u$ for some $t\\in\\N$. If $u$ is a PNE, we set $X_{t+1}^{(N)}=u$. Otherwise, for each neighbour $ v\\sim u$, let $k^{(u,v)}_t$ be the number of crosses from $u$ to $v$ up to time $t$. We define the next state as follows. {We use the convention that $a/0=+\\infty$ for $a>0$.} If there are two or more vertices $v\\in \\vertices$ achieving the same minimum of $\\chi_{k^{(u,v)}_t}^{{(u,v)}}/p_{\\overrightarrow{H}}(u, v)$ then we say that the construction fails and the process remains at $u$ forever. \nOtherwise, $$v_* := \\arg\\min_{v \\in \\vertices} \\frac{\\chi_{k^{(u,v)}_t}^{{(u,v)}}}{p_{\\overrightarrow{H}}(u, v)}$$\nis uniquely defined. In this case, we set the next state $X_{t+1}^{(N)} = v_*$.\nNotice that the construction fails with probability 0 since the random variables $\\chi_{k^{(u,v)}_t}^{{(u,v)}}/p_{\\overrightarrow{H}}(u, v)$, with $v\\sim u$ such that $p_{\\overrightarrow{H}}(u, v)>0$,  are independent and have continuous distributions.\n%where we use the convention that $ \\chi_t^v / p_{\\overrightarrow{H}}(u, v) = \\infty $ if $ p_{\\overrightarrow{H}}(u, v) = 0$.\n%To ensure a well-defined construction, we specify a tie-breaking rule: order the vertices $ \\vertices = \\{0, 1\\}^N $ \\textit{lexicographically}, where $ u = (u_1, u_2, \\ldots, u_N) $ precedes $ v = (v_1, v_2, \\ldots, v_N) $ if $ u_j < v_j $ (i.e., $ u_j = 0 $, $ v_j = 1 $) at the first index $ j $ where $ u_j \\neq v_j $. If multiple vertices yield the same minimum $ \\chi_t^v / p_{\\overrightarrow{H}}(u, v) $, select the smallest vertex $ v_* $ in lexicographic order. Set $ X_t^{(N)} = v_* $.\n \n It is immediate that conditional on the event $\\{\\ocube=\\overrightarrow{H}\\}$, the process $\\mathbf{X}^{(N)}=(X^{(N)}_{t})_{t\\in \\Z_+}$ above constructed is a Markov chain with transition probability matrix $(p_{\\overrightarrow{H}}(x,y))_{(x,y)\\in \\mathsf{vec}(\\edges)}$.\nFurthermore, the annealed law of $\\mathbf{X}^{(N)}$ is given by \\eqref{annealed} and the quenched law satisfies \\cref{assump}.  "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsConstruction",
+          "kind": "structure",
+          "text": "structure IsConstruction (P : Measure Ω) (β κ₁ κ₂ : ℝ) (g : Fin N → Vertex N → Ω → ℝ) (η : Vertex N → Ω → ℝ)\n    (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (D : Ω → Set (Vertex N)) (X : ℕ → Ω → Vertex N)\n    (S : ℕ → Ω → ℕ∞) : Prop where\n  clock_measurable : ∀ v, Measurable (η v)\n  clock_indep : iIndepFun η P\n  clock_law : ∀ v, P.map (η v) = expMeasure 1\n  clock_indep_payoff : IndepFun (fun ω (a : Fin N × Vertex N) ↦ g a.1 a.2 ω) (fun ω v ↦ η v ω) P\n  designated_eq : ∀ ω, D ω = designatedSet β (orientedCube g ω) fun v ↦ η v ω\n  transition : AreTransitionProbabilities P κ₁ κ₂ (orientedCube g) p\n  measurable : ∀ t, Measurable (X t)\n  extension : IsExtension P (orientedCube g) D p X\n  times : ∀ ω, AreDiscoveryTimes β (D ω) (fun t ↦ X t ω) fun k ↦ S k ω",
+          "elaborated": "12ded52f89cac2c0b4139df8dc8d967b4f7ff61361c8838e5d959915cd614b52"
+        },
+        {
+          "file": "StatementCheck/Examples.lean",
+          "name": "exists_construction",
+          "kind": "theorem",
+          "text": "theorem exists_construction (ν : Measure ℝ) [IsProbabilityMeasure ν] (β : ℝ) {κ₁ κ₂ : ℝ}\n    (p : ∀ N, Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ)\n    (hp : ∀ N, 2 ≤ N → IsAdmissibleFamily κ₁ κ₂ (p N)) :\n    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)\n      (η : ∀ N, Vertex N → Ω → ℝ) (D : ∀ N, Ω → Set (Vertex N)) (X : ∀ N, ℕ → Ω → Vertex N) (S : ℕ → ℕ → Ω → ℕ∞),\n      IsProbabilityMeasure P ∧ (∀ N, 2 ≤ N → IsRandomGame P ν (g N)) ∧\n        ∀ N, 2 ≤ N → IsConstruction P β κ₁ κ₂ (g N) (η N) (p N) (D N) (X N) (S N) :=",
+          "elaborated": "e412be2aceafa87f0fedfd718ac3d465a7a049b4b644551abd7b2ad907810282"
+        }
+      ]
+    },
+    {
+      "name": "The designated vertices",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 940,
+        "last_line": 946,
+        "text": "For two vertices $ u = (u_1, u_2, \\ldots, u_N)$ and $ v = (v_1, v_2, \\ldots, v_N)$, we say that $u$  precedes $v$ in the \\textit{lexicographic order} if $ u_j < v_j $ (i.e., $ u_j = 0 $, $ v_j = 1 $) at the first index $j$ where $ u_j\\neq v_j$.\n\nLet $(\\eta^{v})_{v\\in\\vertices}$ be independent exponential random variables with parameter 1, which are also independent of {$(\\chi_k^{\\overrightarrow{e}})_{k\\in \\mathbb{Z}_+, \\overrightarrow{e}\\in \\text{vec}(E_N)}$} and $(g_{i}(v))_{i\\in [N],v\\in \\vertices}$. \n\nFor each absorbing set $\\mathcal{U} \\in \\Abso^*_N$, let $\\des(\\mathcal{U})$ denote a vertex in $\\mathcal{U}$ defined as follows. If there exists a unique vertex $ v \\in \\mathcal{U} $ achieving the minimum value of $\\eta^v$, set $$\\des(\\mathcal{U}) = \\arg\\min_{v \\in \\mathcal{U}} \\eta^v.$$ If multiple vertices achieve the minimum, choose the smallest one in the lexicographic order. The latter case occurs with probability 0 as the $\\eta^v$ are independent with continuous distributions. We note that by this construction, $\\des(\\mathcal{U})$ is uniformly chosen among vertices in $\\mathcal{U}$.  We call $\\des(\\mathcal{U})$ the \\textit{designated vertex} of $\\mathcal{U}$. Let $\\mathcal D$ be the set of designated vertices\n$$\n\\mathcal D:=\\{ u\\in \\vertices\\colon\\; u =\\des(\\mathcal{U}) \\mbox{ for some }\\mathcal{U}\\in\\Abso_N^*\\}."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "Precedes",
+          "kind": "def",
+          "text": "def Precedes (u v : Vertex N) : Prop := ∃ j, u j = false ∧ v j = true ∧ ∀ i < j, u i = v i",
+          "elaborated": "f76054f2dce545737ad486176d9c914a992c00f871a1838a978d35fb5474ddc0"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsDesignated",
+          "kind": "structure",
+          "text": "structure IsDesignated (η : Vertex N → ℝ) (U : Finset (Vertex N)) (v : Vertex N) : Prop where\n  mem : v ∈ U\n  le : ∀ w ∈ U, η v ≤ η w\n  precedes : ∀ w ∈ U, η w = η v → w ≠ v → Precedes v w",
+          "elaborated": "7bc3a7dfc544e36e852909aeaacf1fa8c898b543ea5901487c2c5c34721787e4"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "designatedSet",
+          "kind": "def",
+          "text": "def designatedSet (β : ℝ) (H : Set (Vertex N × Vertex N)) (η : Vertex N → ℝ) : Set (Vertex N) :=\n  {v | ∃ U ∈ smallAbsorbingSets β H, IsDesignated η U v}",
+          "elaborated": "1995c97140094b1f174491c720dbafe87e3481ff0abe7ebfd96b48d0422b973a"
+        }
+      ]
+    },
+    {
+      "name": "The clusters (3.1) and (3.2)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 949,
+        "last_line": 954,
+        "text": "For each vertex $u \\in \\mathcal{V}_N$, let $\\ll_u$ be an order on $\\mathcal V_N$ which is defined as follows.\nFor two distinct vertices $x, y\\in \\mathcal{V}_N$, we denote $x \\ll_u y$ if either $d(x,u)<d(y,u)$ or $d(x,u)=d(y,u)$ and $x$ is smaller than $y$ in the lexicographic order. Note that for any pair of distinct vertices $x$ and $y$, we have either $x \\ll_u y$ or $y \\ll_u x$. Set $$\\Pi_N :=\\{u\\in \\mathcal{V}_N: d(u,\\mathcal{D})\\le m_{\\beta}-1\\}.$$ \nNotice that $\\Pi_N$ is not necessarily connected but it is partitioned into connected component(s). \nFor each vertex $u\\in \\Pi_N$, let $V(u)$ be the connected component of $\\Pi_N$ containing $u$. Let $\\mathfrak{d}_1, \\mathfrak{d}_2, \\cdots, \\mathfrak{d}_j$ be the designated vertices in $V(u)$ arranged in the ascending order corresponding to $\\ll_u$. Set \\begin{align}\\label{def.Du}\n    \\mathcal{D}^{(u)}&:=\\big\\{\\mathfrak{d}_k\\ : \\ 1\\le k\\le \\min\\{j, m_{\\beta}\\}\\big\\}\\quad\\text{and}\\\\ \\label{def.Cu}\n    \\mathcal{C}(u)&:=\\big\\{v\\in \\mathcal{V}_N\\ :\\ d(v, \\mathcal{D}^{(u)})\\le m_{\\beta}-1\\big\\}.\\end{align}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "neighbourhood",
+          "kind": "def",
+          "text": "def neighbourhood (β : ℝ) (D : Set (Vertex N)) : Set (Vertex N) := {u | ∃ d ∈ D, hammingDist u d ≤ mBeta β - 1}",
+          "elaborated": "12dd5fc25142830ea345123ff956142f398deade9e6d788d15b7544e71226f09"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "componentOf",
+          "kind": "def",
+          "text": "def componentOf (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) :=\n  {v | ∃ (k : ℕ) (x : ℕ → Vertex N), x 0 = u ∧ x k = v ∧ (∀ i ≤ k, x i ∈ neighbourhood β D) ∧\n    ∀ i < k, Adj (x i) (x (i + 1))}",
+          "elaborated": "b21a206173878c79641f20e9cfe97fa97ff485f7c7f05ac2d20fab457a8b0e05"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "Closer",
+          "kind": "def",
+          "text": "def Closer (u x y : Vertex N) : Prop :=\n  hammingDist x u < hammingDist y u ∨ hammingDist x u = hammingDist y u ∧ Precedes x y",
+          "elaborated": "ab3171da44b58db355f6f59ccc3a053d842d82a3286a791ccf95715a3713407d"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "nearDesignated",
+          "kind": "def",
+          "text": "def nearDesignated (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) :=\n  {d ∈ D ∩ componentOf β D u | {d' ∈ D ∩ componentOf β D u | Closer u d' d}.ncard < mBeta β}",
+          "elaborated": "a3e98015a72987b7a832a95476d85a497073b3e2ea40236ad74e92186a7d4a14"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "cluster",
+          "kind": "def",
+          "text": "def cluster (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) := neighbourhood β (nearDesignated β D u)",
+          "elaborated": "8d70c8c4ad6d1f7df55806ee80470b7a5a63861e8d69985e23e1dafbe00d3a95"
+        }
+      ]
+    },
+    {
+      "name": "Definition 3.1",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 992,
+        "last_line": 998,
+        "text": "\\begin{definition}\\label{def.Xtilde}\nLet $\\sigma^{(N)}$ be the first time the process $\\mathbf{X}^{(N)}$ hits a designated vertex, i.e.,\n$$\\sigma^{(N)} := \\inf\\{t \\colon X^{(N)}_t \\in \\mathcal{D}\\}.$$\nWe construct a new process $\\widetilde{\\mathbf{X}}^{(N)}=(\\widetilde{X}_t^{(N)})_{t\\in \\mathbb{Z}_+}$ as follows. We set $\\widetilde{X}_t^{(N)} := X_t^{(N)}$ for $0\\le t\\le \\sigma^{(N)}$. Let $\\widetilde{k}_{t}^{(u,v)}$ be the number of crosses by $\\widetilde{\\mathbf{X}}^{(N)}$ from $u$ to $v$ up to time $t$. For time $t>\\sigma^{(N)}$ with $\\widetilde{X}_{t-1}^{(N)}=u$, if there is more than one vertex $v\\sim u$ achieving the same minimum $\\chi^{(u,v)}_{\\widetilde{k}_{t-1}^{(u,v)}}$, then we say the construction fails and the process remains at $u$ forever. Otherwise, we set\n$$\\widetilde{X}_{t}^{(N)}=\\operatorname{argmin}_{v\\sim u} \\chi^{(u,v)}_{\\widetilde{k}_{t-1}^{(u,v)}}.$$\nNotice that the construction fails with probability 0. In other words, the process moves like a simple symmetric random walk on $\\mathcal{H}_N$ after hitting $\\mathcal{D}$. We call the process $\\widetilde{\\mathbf{X}}^{(N)}$ an \\textit{extension} of $\\mathbf{X}^{(N)}$.\n\\end{definition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsExtension",
+          "kind": "structure",
+          "text": "structure IsExtension (P : Measure Ω) (G : Ω → Set (Vertex N × Vertex N)) (D : Ω → Set (Vertex N))\n    (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (X : ℕ → Ω → Vertex N) : Prop where\n  start : ∀ H A, P {ω | G ω = H ∧ D ω = A} ≠ 0 →\n    ProbabilityTheory.cond P {ω | G ω = H ∧ D ω = A} {ω | X 0 ω = zero N} = 1\n  step : ∀ H A, P {ω | G ω = H ∧ D ω = A} ≠ 0 → ∀ (t : ℕ) (x : ℕ → Vertex N),\n    ProbabilityTheory.cond P {ω | G ω = H ∧ D ω = A} {ω | ∀ s ≤ t, X s ω = x s} ≠ 0 →\n    ProbabilityTheory.cond (ProbabilityTheory.cond P {ω | G ω = H ∧ D ω = A}) {ω | ∀ s ≤ t, X s ω = x s}\n      {ω | X (t + 1) ω = x (t + 1)} = ENNReal.ofReal (if ∃ s ≤ t, x s ∈ A then\n        (if Adj (x t) (x (t + 1)) then (N : ℝ)⁻¹ else 0) else p H (x t) (x (t + 1)))",
+          "elaborated": "692a7fc2a9ee8ca6dbb4d14d40aefd181ba40c307fab37690240ea865895ebc1"
+        }
+      ]
+    },
+    {
+      "name": "The times S_k",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1005,
+        "last_line": 1006,
+        "text": "We define recursively a sequence of random times $(S_{k})_{k\\in \\Z_+}$  as follows. Set $S_0 = 0$, and let  \n$$S_k := \\inf\\Big\\{ t > S_{k-1}  \\colon \\widetilde{X}_t\\in \\Pi_N\\setminus \\cup_{j=1}^{k-1} \\mathcal{C}{(\\widetilde{X}_{S_j})}  \\Big\\}.$$"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "AreDiscoveryTimes",
+          "kind": "structure",
+          "text": "structure AreDiscoveryTimes (β : ℝ) (D : Set (Vertex N)) (x : ℕ → Vertex N) (S : ℕ → ℕ∞) : Prop where\n  zero : S 0 = 0\n  succ : ∀ k, S (k + 1) = ⨅ (t : ℕ) (_ : S k < t ∧ x t ∈ neighbourhood β D ∧\n    ∀ j, 1 ≤ j → j ≤ k → x t ∉ cluster β D (x (S j).toNat)), (t : ℕ∞)",
+          "elaborated": "db042d7a5a6bdff7b175a444a0eae7f5ef8b25c8565ef4394b691527d94aaafd"
+        }
+      ]
+    },
+    {
+      "name": "Definition 3.2",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1015,
+        "last_line": 1017,
+        "text": " \\begin{definition}\\label{rm:mb2} We say that a cluster $\\mathcal{C}(u)$ is \\textit{good} if {$d(\\mathcal{D}^{(u)}, \\mathcal D\\setminus \\mathcal D^{(u)})\\ge  2m_{\\beta}$}.\nWe define the event $$\\mathscr{J}_k :=\\{S_k<\\infty\\}\\cap \\big\\{ \\mathcal{C}(\\widetilde{X}_{S_k}) \\text{ is good}\\big\\}.$$\n     \\end{definition}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsGoodCluster",
+          "kind": "def",
+          "text": "def IsGoodCluster (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Prop :=\n  ∀ d ∈ nearDesignated β D u, ∀ d' ∈ D \\ nearDesignated β D u, 2 * mBeta β ≤ hammingDist d d'",
+          "elaborated": "3fa9943c68eee43d91a70e6893af3b60ba2b15901dddd3e922aebdc4850497d3"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "eventJ",
+          "kind": "def",
+          "text": "def eventJ (k : ℕ) : Set Ω := {ω | S k ω < ⊤ ∧ IsGoodCluster β (D ω) (X (S k ω).toNat ω)}",
+          "elaborated": "28e4596a41855864d84e76c6ab86592ad686b379a8119673f97d2a17758c32db"
+        }
+      ]
+    },
+    {
+      "name": "The number q_N",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1025,
+        "last_line": 1025,
+        "text": " Let $$q_N:= \\lfloor {\\rm e}^{(\\log N)^2}\\rfloor.$$ {The following lemma asserts that, with high probability, all clusters $\\mathcal{C}(\\widetilde{X}_{S_k})$, for $1 \\le k \\le {q}_N$, are good.}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "clusterNumber",
+          "kind": "def",
+          "text": "noncomputable def clusterNumber (N : ℕ) : ℕ := ⌊Real.exp (Real.log N ^ 2)⌋₊",
+          "elaborated": "03611c56b987f3c49c6d3d211dff0eee1868d6c1f72f03d0bf84f287ed24caba"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 3.3",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1028,
+        "last_line": 1031,
+        "text": "\\begin{lemma} \\label{lem.cluster}\n    There exists a constant $\\theta\\in (0,1)$ such that for large enough $N$, \n    $$\\Prob\\Big(\\bigcap_{k=1}^{q_N}\\mathscr{J}_{k} \\Big)\\ge 1-\\theta^{N}.$$\n\\end{lemma}  "
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_3",
+          "kind": "theorem",
+          "text": "theorem lemma_3_3 : ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,\n    1 - θ ^ N ≤ P.real (⋂ k ∈ Finset.Icc 1 (clusterNumber N), eventJ (beta ν) (D N) (X N) (S N) k) :=",
+          "elaborated": "9a02ae6c1c80d4c438b8d5241d18c77fa6e8539d21d2d8969df544156ca54c1c"
+        }
+      ]
+    },
+    {
+      "name": "The set W(B)",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1055,
+        "last_line": 1056,
+        "text": "In the remaining part of the paper, we use ${\\rm Const}$ to denote a generic {\\bf positive} constant that can vary in different expressions and is allowed to depend on $\\alpha$, but does not depend on $N$. {For a subset $B\\subset \\vertices$, define\n$$W(B)=\\{x\\in \\vertices : d(x, B)\\le m_{\\beta}-1\\}.$$"
+      },
+      "lean": []
+    },
+    {
+      "name": "Lemma 3.4",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1061,
+        "last_line": 1081,
+        "text": "\\begin{lemma}\\label{lem.Bk} \nLet $\\mathfrak d^*\\subseteq\\mathcal V_N$ be deterministic and satisfy\n$1\\le \\card{\\mathfrak d^*}\\le m_\\beta$. {Let $A$ be an event such that} \\begin{itemize}\n \n   \\item   {$\\Prob\\left(A,\\, W(\\mathfrak d^*)\\cap \\mathcal D =\\mathfrak d^*\\right)>0.$,}\n    \\item {$A\\in \\mathcal{P}(\\mathfrak{d}^*)$, where $\\mathcal{P}(\\mathfrak{d}^*)$ is the $\\sigma$-algebra generated by\n$(\\chi_k^{\\vec e})_{k\\in\\mathbb Z_+,\\vec e\\in\n\\mathsf{vec}(\\edges)}$, $(\\eta^v)_{v\\in\\mathcal V_N}$ and by the orientations of edges which are not incident\nto any vertex belonging to an element of $\\Abso_N^*$ whose designated vertex lies\nin $W(\\mathfrak d^*)$.} \n\\end{itemize}\nThen there exists a constant $\\theta\\in (0,1)$ such that, for all sufficiently large $N$,\n\\begin{equation*}\n\\Prob\\left(\n\\mathfrak d^*\\subseteq \\pne_N\n\\mid {\nA,\\, W(\\mathfrak d^*)\\cap \\mathcal D=\\mathfrak d^*}\n\\right)\n\\ge 1-\\theta^N.\n\\end{equation*}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "IsUncrowded",
+          "kind": "def",
+          "text": "def IsUncrowded (β : ℝ) (H : Set (Vertex N × Vertex N)) : Prop :=\n  ∀ x, {y | Adj x y ∧ {z | (y, z) ∈ H}.ncard ≤ 2 * mBeta β}.ncard ≤ mBeta β",
+          "elaborated": "f44e5e2c3f2eed579f4b091599e978cd4629b1dd4c7a27d94b26e14bf2c33456"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_4_corrected",
+          "kind": "theorem",
+          "text": "theorem lemma_3_4_corrected (η : ∀ N, Vertex N → Ω → ℝ) {Z : ℕ → Type*} [∀ N, MeasurableSpace (Z N)]\n    (ζ : ∀ N, Ω → Z N) (hη : ∀ N, 2 ≤ N → ∀ v, Measurable (η N v)) (hζ : ∀ N, 2 ≤ N → Measurable (ζ N))\n    (hind : ∀ N, 2 ≤ N →\n      IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) (fun ω ↦ (fun v ↦ η N v ω, ζ N ω)) P) :\n    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,\n      P.real {ω | ¬IsUncrowded (beta ν) (orientedCube (g N) ω)} ≤ θ ^ N ∧\n      ∀ (𝔡 : Finset (Vertex N)) (A : Set (Vertex N × Vertex N) → (Vertex N → ℝ) → Z N → Prop),\n        𝔡.card ≤ mBeta (beta ν) → (∀ H, MeasurableSet {z : (Vertex N → ℝ) × Z N | A H z.1 z.2}) →\n        (∀ (g₁ g₂ : Fin N → Vertex N → ℝ) (y : Vertex N → ℝ) (z : Z N) (T : Finset (Vertex N)) (v : Vertex N),\n          A (orientedEdges g₁) y z → IsTrap (orientedEdges g₁) T → T.card ≤ mBeta (beta ν) → IsDesignated y T v →\n          v ∈ 𝔡 → (∀ u w, u ∉ T → w ∉ T → ((u, w) ∈ orientedEdges g₂ ↔ (u, w) ∈ orientedEdges g₁)) →\n          designatedSet (beta ν) (orientedEdges g₂) y = designatedSet (beta ν) (orientedEdges g₁) y →\n          A (orientedEdges g₂) y z) →\n        0 < P {ω | A (orientedCube (g N) ω) (fun v ↦ η N v ω) (ζ N ω) ∧\n          neighbourhood (beta ν) 𝔡 ∩ designatedSet (beta ν) (orientedCube (g N) ω) (fun v ↦ η N v ω) = 𝔡} →\n        (ProbabilityTheory.cond P {ω | A (orientedCube (g N) ω) (fun v ↦ η N v ω) (ζ N ω) ∧\n          neighbourhood (beta ν) 𝔡 ∩ designatedSet (beta ν) (orientedCube (g N) ω) (fun v ↦ η N v ω) = 𝔡}).real\n          {ω | ¬(𝔡 : Set (Vertex N)) ⊆ pneSet (orientedCube (g N) ω) ∧\n            IsUncrowded (beta ν) (orientedCube (g N) ω)} ≤ θ ^ N :=",
+          "elaborated": "4b35867d58752926fcf3b7a7f64bbf61cb454b03f754226296d812f517f17bd1"
+        }
+      ]
+    },
+    {
+      "name": "The events B_k",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1205,
+        "last_line": 1206,
+        "text": " We define \\begin{align*}\n \\mathscr{B}_k := \\big\\{\\mathcal{D}\\cap \\mathcal{C}(\\widetilde{X}_{S_k})  \\subseteq \\pne_N\\big\\}.\\end{align*}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "eventB",
+          "kind": "def",
+          "text": "def eventB (k : ℕ) : Set Ω := {ω | D ω ∩ cluster β (D ω) (X (S k ω).toNat ω) ⊆ pneSet (G ω)}",
+          "elaborated": "53eac4ebd0e8393caa21748c0e40f299cc2f8344613413cc4f47f3e659d10ed2"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 3.5",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1212,
+        "last_line": 1217,
+        "text": "\\begin{lemma}\\label{le:spe1}\nThere exists  $\\theta \\in (0,1)$ such that for all $N$ large enough we have that \n\\begin{equation*}\n \\Prob\\left(\\bigcap_{k=1}^{q_N} {\\big(\\mathscr{B}_k\\cap \\mathscr{J}_k\\big)}\\right)\\ge 1- \\theta^N.\n\\end{equation*}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_5",
+          "kind": "theorem",
+          "text": "theorem lemma_3_5 : ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,\n    1 - θ ^ N ≤ P.real (⋂ k ∈ Finset.Icc 1 (clusterNumber N),\n      eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) k ∩ eventJ (beta ν) (D N) (X N) (S N) k) :=",
+          "elaborated": "bfb486dd4f9cef68969653c836a284ff66a6ee055083ee62d2870a1378d747fe"
+        }
+      ]
+    },
+    {
+      "name": "The events A_k and G_k",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1332,
+        "last_line": 1338,
+        "text": "    \\mathscr{A}_k=\n\\left\\{\n\\widetilde X_{S_k+m_\\beta-1}\n\\in\n\\mathcal C(\\widetilde X_{S_k})\\cap\\mathcal D\n\\right\\}\n    \\quad \\text{and}\\quad \\mathscr{G}_k=\\bigcap_{i=1}^{k}\\big(\\mathscr{A}_i^c\\cap \\mathscr{B}_i\\cap \\mathscr{J}_i\\big)."
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "eventA",
+          "kind": "def",
+          "text": "def eventA (k : ℕ) : Set Ω :=\n  {ω | X ((S k ω).toNat + (mBeta β - 1)) ω ∈ cluster β (D ω) (X (S k ω).toNat ω) ∩ D ω}",
+          "elaborated": "fcc6dc26677de6d2314e3e33b59f02add55338b3e23bbe5b6423c07fc14cd783"
+        },
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "eventG",
+          "kind": "def",
+          "text": "def eventG (k : ℕ) : Set Ω :=\n  ⋂ i ∈ Finset.Icc 1 k, (eventA β D X S i)ᶜ ∩ eventB β G D X S i ∩ eventJ β D X S i",
+          "elaborated": "bbffb5462f06db4b45528dfa194741acd2b9e60b60f334eea252d50e23c4607b"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 3.6",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1358,
+        "last_line": 1360,
+        "text": "\\begin{lemma}\\label{le:spe2} There exist positive constants  $K_1$ and $K_2$ which {do not depend} on $N$ such that  for $1\\le k\\le q_N$, we have\n$$\\Prob( \\mathscr{A}_k \\;|\\; \\mathscr{B}_k \\cap {\\mathscr J}_k \\cap \\mathscr{G}_{k-1} ) \\ge K_1 N^{- K_2}.$$\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_6",
+          "kind": "theorem",
+          "text": "theorem lemma_3_6 : ∃ K₁ > (0 : ℝ), ∃ K₂ > (0 : ℝ), ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N : ℕ in atTop,\n    P.real {ω | zero N ∈ neighbourhood (beta ν) (D N ω)} ≤ θ ^ N ∧\n    ∀ k ∈ Finset.Icc 1 (clusterNumber N),\n      0 < P (eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) k ∩ eventJ (beta ν) (D N) (X N) (S N) k ∩\n        eventG (beta ν) (orientedCube (g N)) (D N) (X N) (S N) (k - 1) ∩\n        {ω | zero N ∉ neighbourhood (beta ν) (D N ω)}) →\n      K₁ * (N : ℝ) ^ (-K₂) ≤ (ProbabilityTheory.cond P\n        (eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) k ∩ eventJ (beta ν) (D N) (X N) (S N) k ∩\n        eventG (beta ν) (orientedCube (g N)) (D N) (X N) (S N) (k - 1) ∩\n        {ω | zero N ∉ neighbourhood (beta ν) (D N ω)})).real (eventA (beta ν) (D N) (X N) (S N) k) :=",
+          "elaborated": "43edc49d41d8ceaf759ccd5e80ca76f454c977d4693ec5ba6b63491f846554e9"
+        }
+      ]
+    },
+    {
+      "name": "Lemma 3.7",
+      "paper": {
+        "file": "paper/main.tex",
+        "first_line": 1462,
+        "last_line": 1482,
+        "text": " \\begin{lemma}\\label{lem:mono}{\nLet $(\\Omega,\\mathcal F,\\Prob)$ be a probability space. Let $\\mathcal G$ be a\nsub-$\\sigma$-algebra of $\\mathcal F$, and let $Y$ be a random variable taking\nvalues in a finite set $S$. Assume that $Y$ is independent of $\\mathcal G$ and $\\Prob(Y=s)>0$ for every $s\\in S$. Let $H\\in \\mathcal G\\vee\\sigma(Y)$ be an event such that $\\Prob(H)>0$. For each $s\\in S$, define}\n$${\nH_s :=\n\\left\\{\n\\mathbb E\\left[\\mathbf 1_H\\mathbf 1_{\\{Y=s\\}}\\mid\\mathcal G\\right]\n=\n\\Prob(Y=s)\n\\right\\}.}\n$$\n\\begin{itemize}\n    \\item[(i)] {We have a.s. $H_s\\cap \\{Y=s\\}=H\\cap \\{Y=s\\}$ for each $s\\in S$.}\n    \\item[(ii)] {Assume that there exists $s_*\\in S$ such that a.s. $H_s\\subseteq H_{s_*}$ for each $s\\in S$.\nThen}\n\\begin{align*}{\n\\Prob(Y=s_*\\mid H)\\ge \\Prob(Y=s_*).}\n\\end{align*}\n\\end{itemize}\n\\end{lemma}"
+      },
+      "lean": [
+        {
+          "file": "StatementCheck/Definitions.lean",
+          "name": "conditionalEvent",
+          "kind": "def",
+          "text": "noncomputable def conditionalEvent {Ω S : Type*} [MeasurableSpace Ω] (P : Measure Ω) (𝒢 : MeasurableSpace Ω)\n    (Y : Ω → S) (H : Set Ω) (s : S) : Set Ω :=\n  {ω | (P[fun ω ↦ H.indicator (1 : Ω → ℝ) ω * (Y ⁻¹' {s}).indicator (1 : Ω → ℝ) ω | 𝒢]) ω = P.real (Y ⁻¹' {s})}",
+          "elaborated": "97f342095bbaf7cd49c952346d65c260dc0d7fc64af1353593d97ffa228293c4"
+        },
+        {
+          "file": "StatementCheck/Lemmas.lean",
+          "name": "lemma_3_7",
+          "kind": "theorem",
+          "text": "theorem lemma_3_7 (h𝒢 : 𝒢 ≤ mΩ) (Y : Ω → S) (hY : Measurable Y)\n    (hind : Indep 𝒢 (MeasurableSpace.comap Y inferInstance) P) (hpos : ∀ s, 0 < P (Y ⁻¹' {s})) (H : Set Ω)\n    (hH : MeasurableSet[𝒢 ⊔ MeasurableSpace.comap Y inferInstance] H) (hH0 : 0 < P H) :\n    (∀ s, (conditionalEvent P 𝒢 Y H s ∩ Y ⁻¹' {s} : Set Ω) =ᵐ[P] (H ∩ Y ⁻¹' {s} : Set Ω)) ∧\n    ∀ s₀, (∀ s, conditionalEvent P 𝒢 Y H s ≤ᵐ[P] conditionalEvent P 𝒢 Y H s₀) →\n      P (Y ⁻¹' {s₀}) ≤ ProbabilityTheory.cond P H (Y ⁻¹' {s₀}) :=",
+          "elaborated": "0a8aee9facccfd43753d5c045fda630b9c6f6ab62fab1f0f3a0b468fb1746d92"
+        }
+      ]
+    }
+  ]
+}
