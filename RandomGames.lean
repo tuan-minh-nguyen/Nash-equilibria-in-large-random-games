@@ -3,12 +3,14 @@ module
 public import RandomGames.Analysis.ClusterNumber
 public import RandomGames.Analysis.ExpSmall
 public import RandomGames.Cluster.Basic
+public import RandomGames.Cluster.Comparison
 public import RandomGames.Cluster.Designated
 public import RandomGames.Cluster.Discovery
 public import RandomGames.Cluster.Reorient
 public import RandomGames.Cluster.Switching
 public import RandomGames.Cube.Basic
 public import RandomGames.Cube.LowDegree
+public import RandomGames.Game.Extension
 public import RandomGames.Game.Law
 public import RandomGames.Game.Payoff
 public import RandomGames.Game.Transfer

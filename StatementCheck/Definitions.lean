@@ -212,6 +212,107 @@ def smallAbsorbingSets (β : ℝ) (H : Set (Vertex N × Vertex N)) : Set (Finset
 
 end Percolation
 
+/-! ### Absorbing sets clustering together (Section 3.2) -/
+
+section Cluster
+
+variable {N : ℕ}
+
+/-- The vertex `u` precedes `v` in the lexicographic order: `u_j = 0` and `v_j = 1` at the first index `j` where
+`u_j ≠ v_j`. -/
+def Precedes (u v : Vertex N) : Prop := ∃ j, u j = false ∧ v j = true ∧ ∀ i < j, u i = v i
+
+/-- The vertex `v` is the designated vertex `des(U)` for the values `η` of the clocks: it has the smallest value of `η`
+among the vertices of `U`. If several vertices of `U` have this value, then it is the smallest one in the lexicographic
+order. -/
+structure IsDesignated (η : Vertex N → ℝ) (U : Finset (Vertex N)) (v : Vertex N) : Prop where
+  mem : v ∈ U
+  le : ∀ w ∈ U, η v ≤ η w
+  precedes : ∀ w ∈ U, η w = η v → w ≠ v → Precedes v w
+
+/-- The set `𝒟` of the designated vertices of the elements of `Abso*_N`. -/
+def designatedSet (β : ℝ) (H : Set (Vertex N × Vertex N)) (η : Vertex N → ℝ) : Set (Vertex N) :=
+  {v | ∃ U ∈ smallAbsorbingSets β H, IsDesignated η U v}
+
+/-- The set `W(D) = {u : d(u, D) ≤ m_β - 1}`. For the set `D = 𝒟` this is the set `Π_N`. -/
+def neighbourhood (β : ℝ) (D : Set (Vertex N)) : Set (Vertex N) := {u | ∃ d ∈ D, hammingDist u d ≤ mBeta β - 1}
+
+/-- The connected component `V(u)` of `Π_N` that contains `u`: the vertices that are joined to `u` by a path in `Π_N`. -/
+def componentOf (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) :=
+  {v | ∃ (k : ℕ) (x : ℕ → Vertex N), x 0 = u ∧ x k = v ∧ (∀ i ≤ k, x i ∈ neighbourhood β D) ∧
+    ∀ i < k, Adj (x i) (x (i + 1))}
+
+/-- The order `x ≪_u y`: `d(x, u) < d(y, u)`, or `d(x, u) = d(y, u)` and `x` is smaller than `y` in the lexicographic
+order. -/
+def Closer (u x y : Vertex N) : Prop :=
+  hammingDist x u < hammingDist y u ∨ hammingDist x u = hammingDist y u ∧ Precedes x y
+
+/-- The set `𝒟^(u)` in (3.1). It consists of the first `min {j, m_β}` of the designated vertices `𝔡_1, …, 𝔡_j` in `V(u)`, in
+the ascending order for `≪_u`: the designated vertices in `V(u)` that are preceded by less than `m_β` others. -/
+def nearDesignated (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) :=
+  {d ∈ D ∩ componentOf β D u | {d' ∈ D ∩ componentOf β D u | Closer u d' d}.ncard < mBeta β}
+
+/-- The cluster `𝒞(u) = {v : d(v, 𝒟^(u)) ≤ m_β - 1}` in (3.2). -/
+def cluster (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) := neighbourhood β (nearDesignated β D u)
+
+/-- Definition 3.2: the cluster `𝒞(u)` is good if `d(𝒟^(u), 𝒟 \ 𝒟^(u)) ≥ 2 m_β`. -/
+def IsGoodCluster (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Prop :=
+  ∀ d ∈ nearDesignated β D u, ∀ d' ∈ D \ nearDesignated β D u, 2 * mBeta β ≤ hammingDist d d'
+
+/-- The times `S_0 = 0` and `S_{k+1} = inf {t > S_k : x_t ∈ Π_N \ ⋃_{j = 1}^k 𝒞(x_{S_j})}` for a path `x`. They can be
+infinite. -/
+structure AreDiscoveryTimes (β : ℝ) (D : Set (Vertex N)) (x : ℕ → Vertex N) (S : ℕ → ℕ∞) : Prop where
+  zero : S 0 = 0
+  succ : ∀ k, S (k + 1) = ⨅ (t : ℕ) (_ : S k < t ∧ x t ∈ neighbourhood β D ∧
+    ∀ j, 1 ≤ j → j ≤ k → x t ∉ cluster β D (x (S j).toNat)), (t : ℕ∞)
+
+/-- The number `q_N = ⌊exp ((log N)²)⌋`. -/
+noncomputable def clusterNumber (N : ℕ) : ℕ := ⌊Real.exp (Real.log N ^ 2)⌋₊
+
+/-- Each vertex has at most `m_β` neighbours with at most `2 m_β` outgoing edges. (This event is used in the corrected
+version of Lemma 3.4.) -/
+def IsUncrowded (β : ℝ) (H : Set (Vertex N × Vertex N)) : Prop :=
+  ∀ x, {y | Adj x y ∧ {z | (y, z) ∈ H}.ncard ≤ 2 * mBeta β}.ncard ≤ mBeta β
+
+section Extension
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+open scoped Classical in
+/-- Definition 3.1: the extension `X̃`. Given the oriented hypercube `G` and the set `𝒟` of the designated vertices, the
+process `X̃` moves with the transition probabilities `p H x y` of the process `X` until it hits a designated vertex, and like
+the simple random walk on the hypercube afterwards. -/
+structure IsExtension (P : Measure Ω) (G : Ω → Set (Vertex N × Vertex N)) (D : Ω → Set (Vertex N))
+    (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (X : ℕ → Ω → Vertex N) : Prop where
+  start : ∀ H A, P {ω | G ω = H ∧ D ω = A} ≠ 0 →
+    ProbabilityTheory.cond P {ω | G ω = H ∧ D ω = A} {ω | X 0 ω = zero N} = 1
+  step : ∀ H A, P {ω | G ω = H ∧ D ω = A} ≠ 0 → ∀ (t : ℕ) (x : ℕ → Vertex N),
+    ProbabilityTheory.cond P {ω | G ω = H ∧ D ω = A} {ω | ∀ s ≤ t, X s ω = x s} ≠ 0 →
+    ProbabilityTheory.cond (ProbabilityTheory.cond P {ω | G ω = H ∧ D ω = A}) {ω | ∀ s ≤ t, X s ω = x s}
+      {ω | X (t + 1) ω = x (t + 1)} = ENNReal.ofReal (if ∃ s ≤ t, x s ∈ A then
+        (if Adj (x t) (x (t + 1)) then (N : ℝ)⁻¹ else 0) else p H (x t) (x (t + 1)))
+
+variable (β : ℝ) (G : Ω → Set (Vertex N × Vertex N)) (D : Ω → Set (Vertex N)) (X : ℕ → Ω → Vertex N)
+  (S : ℕ → Ω → ℕ∞)
+
+/-- The event `𝒥_k = {S_k < ∞} ∩ {𝒞(X̃_{S_k}) is good}`. -/
+def eventJ (k : ℕ) : Set Ω := {ω | S k ω < ⊤ ∧ IsGoodCluster β (D ω) (X (S k ω).toNat ω)}
+
+/-- The event `ℬ_k = {𝒟 ∩ 𝒞(X̃_{S_k}) ⊆ PNE_N}`. -/
+def eventB (k : ℕ) : Set Ω := {ω | D ω ∩ cluster β (D ω) (X (S k ω).toNat ω) ⊆ pneSet (G ω)}
+
+/-- The event `𝒜_k = {X̃_{S_k + m_β - 1} ∈ 𝒞(X̃_{S_k}) ∩ 𝒟}`. -/
+def eventA (k : ℕ) : Set Ω :=
+  {ω | X ((S k ω).toNat + (mBeta β - 1)) ω ∈ cluster β (D ω) (X (S k ω).toNat ω) ∩ D ω}
+
+/-- The event `𝒢_k = ⋂_{i = 1}^k (𝒜_i^c ∩ ℬ_i ∩ 𝒥_i)`. -/
+def eventG (k : ℕ) : Set Ω :=
+  ⋂ i ∈ Finset.Icc 1 k, (eventA β D X S i)ᶜ ∩ eventB β G D X S i ∩ eventJ β D X S i
+
+end Extension
+
+end Cluster
+
 /-! ### The appendix -/
 
 /-- The event `H_s = {E[1_H 1_{Y = s} ∣ 𝒢] = P(Y = s)}` in Lemma 3.7. -/

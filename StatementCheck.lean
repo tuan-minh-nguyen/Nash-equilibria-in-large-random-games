@@ -1,5 +1,6 @@
 module
 
+public import StatementCheck.Clusters
 public import StatementCheck.Definitions
 public import StatementCheck.Examples
 public import StatementCheck.Hypercube
