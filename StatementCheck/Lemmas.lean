@@ -11,8 +11,8 @@ public import StatementCheck.Percolation
 The statements of the numbered lemmas, and of the coupling in Section 2, in terms of Mathlib and of the definitions in
 `Definitions.lean`. They are obtained from the theorems of the library `RandomGames`.
 
-Two statements differ from the manuscript. Lemma 3.4 is false as it is printed, and `lemma_3_4_corrected` is another
-statement, which has the same purpose. In `lemma_3_6` the condition contains one more event. The differences are described
+Two statements differ from the manuscript. If `m_β ≥ 4`, then Lemma 3.4 is false as it is printed, and
+`lemma_3_4_corrected` is another statement, which has the same purpose. In `lemma_3_6` the condition contains one more event. The differences are described
 in `docs/PROOF.md`. -/
 
 public section

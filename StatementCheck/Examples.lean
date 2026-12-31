@@ -131,6 +131,7 @@ theorem exists_alpha_eq {a : ℝ} (h0 : 0 ≤ a) (h1 : a ≤ 1) :
     simp only [Set.mem_singleton_iff, Set.indicator_of_mem]
     rw [← ENNReal.ofReal_mul hs0, Real.mul_self_sqrt h0]
   rw [alpha, measureReal_def, h2, ENNReal.toReal_ofReal h0]
+
 /-- **The existence of the processes.** For each law `ν` of the payoffs, and for all transition probabilities that satisfy
 the conditions in Assumption 1.2, there are random games `Γ_N` and processes `X^(N)`, `N ≥ 2`, on the same probability
 space for which the hypotheses of Theorem 1.3 on the payoffs and on the quenched laws hold. -/
@@ -175,6 +176,7 @@ theorem exists_percolation (ν : Measure ℝ) [IsProbabilityMeasure ν] {β : �
         (hsnd.measure_preimage (h2.measurableSet e.1 e.2).nullMeasurableSet).symm
   · exact indepFun_prod (X := fun (ω : Sample) (a : Fin N × Vertex N) ↦ ω.1 ⟨N, a.1, a.2⟩)
       (Y := samplePercolation N) (by fun_prop) (measurable_samplePercolation N)
+
 /-- **The existence of the random variables in Section 3.** For each law `ν` of the payoffs, and for all transition
 probabilities that satisfy the conditions in Assumption 1.2, there are random games, clocks `η^v` and processes `X̃` that
 satisfy the hypotheses of Lemmas 3.3, 3.5 and 3.6. -/

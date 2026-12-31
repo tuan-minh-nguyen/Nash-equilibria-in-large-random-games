@@ -2,7 +2,7 @@
 
 Source: [paper/main.tex](../paper/main.tex). This document quotes the Lean statement of Theorem 1.3 and compares it, and the Lean statements of the lemmas, with the manuscript. The proofs are described in [PROOF.md](PROOF.md).
 
-The files [Theorems.lean](../StatementCheck/Theorems.lean) and [Lemmas.lean](../StatementCheck/Lemmas.lean) contain the numbered statements of the manuscript. They use Mathlib and the definitions in [Definitions.lean](../StatementCheck/Definitions.lean), which follow the text of the manuscript and use only Mathlib. The library `RandomGames`, which contains the proofs, describes the orientations of the edges by the numbers $1$, $-1$ and $0$. Lean checks that the statements in `StatementCheck/` follow from the theorems of the library. Hence only the statements and the definitions in these three files, and the examples in [Examples.lean](../StatementCheck/Examples.lean), have to be compared with the manuscript.
+The files [Theorems.lean](../StatementCheck/Theorems.lean) and [Lemmas.lean](../StatementCheck/Lemmas.lean) contain the numbered statements of the manuscript, Lemmas 3.4 and 3.6 in a modified form. They use Mathlib and the definitions in [Definitions.lean](../StatementCheck/Definitions.lean), which follow the text of the manuscript and use only Mathlib. The library `RandomGames`, which contains the proofs, describes the orientations of the edges by the numbers $1$, $-1$ and $0$. Lean checks that the statements in `StatementCheck/` follow from the theorems of the library. Hence only the statements and the definitions in these three files, and the examples in [Examples.lean](../StatementCheck/Examples.lean), have to be compared with the manuscript.
 
 ## The model
 
@@ -347,7 +347,7 @@ The hypotheses `hg` and `h` are structures. Their fields are:
 | `IsAdmissible.le` | stated | the lower bound (1.2) |
 | `AreTransitionProbabilities.congr` | stated | the probabilities for $y\sim x$ depend on $\overrightarrow H$ only through the orientations of the edges that are incident to $x$ |
 
-There is no hypothesis on the relation between the games, or between the processes, for different values of $N$.
+There is no hypothesis on the dependence between the games, or between the processes, for different values of $N$.
 
 ### Readings
 
@@ -366,7 +366,7 @@ In the following places the text of the manuscript leaves a choice, or Lean need
 * **Large $N$.** `∀ᶠ N in atTop` means "for all sufficiently large $N$".
 * **Conditional probabilities** given an event of probability zero are $0$ in Lean. They do not occur in the hypotheses, because each condition is imposed only if the event has a positive probability.
 * **The number $m_\beta$** is a natural number, and $m_\beta\ge1$ for $\beta\in(0,1/2]$. Hence the subtraction in $m_\beta-1$ is the usual one.
-* **Infinite times $S_k$.** The type of $S_k$ is `ℕ∞`, and `(S k ω).toNat` is $0$ if $S_k=\infty$. This value has no influence on the lemmas, because the events $\mathscr A_k$ and $\mathscr B_k$ occur in them only together with $\mathscr J_k$, which contains $\lbrace S_k\lt\infty\rbrace$. If $S_k=\infty$, then $S_{k+1}=\infty$.
+* **Infinite times $S_k$.** The type of $S_k$ is `ℕ∞`, and `(S k ω).toNat` is $0$ if $S_k=\infty$. This value has no influence on the lemmas, because the events $\mathscr A_k$ and $\mathscr B_k$ occur in them only together with $\mathscr J_k$, which is a subset of $\lbrace S_k\lt\infty\rbrace$. If $S_k=\infty$, then $S_{k+1}=\infty$.
 * **The cluster of a vertex** $u\notin\Pi_N$ is empty in Lean. In the manuscript it is defined only for $u\in\Pi_N$. The vertices $\widetilde X_{S_k}$ belong to $\Pi_N$ if $k\ge1$ and $S_k\lt\infty$.
 * **The designated vertices.** If several vertices of an absorbing set have the smallest value of the clocks, then the first one in the lexicographic order is chosen, as in the manuscript.
 * **The number of elements** of a finite set `A` is `A.card` or `A.ncard`.
@@ -377,7 +377,7 @@ The table refers to [Lemmas.lean](../StatementCheck/Lemmas.lean). The correspond
 
 | Manuscript | Lean | Remarks |
 | --- | --- | --- |
-| [The coupling](../paper/main.tex#L733) and (2.1) | [`coupling`](../StatementCheck/Lemmas.lean) | none |
+| [The coupling](../paper/main.tex#L733) and (2.1) | [`coupling`](../StatementCheck/Lemmas.lean) | The statement is for $\mathcal B_N^\beta$. For each $\mathcal B_k$ see [`pr_coupled_eq`](../RandomGames/Percolation/Coupling.lean). |
 | [Lemma 2.2](../paper/main.tex#L758) | [`lemma_2_2`](../StatementCheck/Lemmas.lean) | See "The largest component" above. The initial percolation for each $N$ is an arbitrary bond percolation that is independent of the payoffs. |
 | [Lemma 2.3](../paper/main.tex#L806) | [`lemma_2_3`](../StatementCheck/Lemmas.lean) | none |
 | [Lemma 2.4](../paper/main.tex#L842) | [`lemma_2_4`](../StatementCheck/Lemmas.lean) | none |
@@ -408,6 +408,6 @@ The comparison is a reading of the two texts and not a machine check. It was mad
 
 The agent that wrote the Lean code compared the statements and the definitions with the manuscript. A second agent, which had not written the code, repeated the comparison for Theorem 1.3, for the lemmas and for the definitions, with the instruction to look for differences. It first read the text of each statement in the manuscript, and then the Lean version. It listed the premises of Theorem 1.3 together with the fields of the structures, and it found no premise that is not in the manuscript. It also wrote its own version of Theorem 1.3 in Lean, without the definitions of this repository, and its own version of Lemma 3.7, and it deduced both from the statements in this repository. It checked that the hypotheses are satisfied by the simple random walk and by the best response dynamics for payoffs that are $0$ or $1$ with probability $1/2$, and that the assertion is not trivial: there is a game with two players whose hypercube is a trap.
 
-The second agent found no statement that disagrees with the manuscript, apart from Lemmas 3.4 and 3.6, whose differences are intended. Its other findings concerned explanations. It also examined the [corrections](PROOF.md#corrections), confirmed them, and improved the reasons for two of them. After this review the following statements were added: `coupling`, `assumption_formulations` and `theorem_1_3_conditional`, `exists_alpha_eq` and `exists_percolation`.
+The second agent found no statement that disagrees with the manuscript, apart from Lemmas 3.4 and 3.6, whose differences are intended. Its other findings concerned explanations, references, the description of $\widetilde{\mathbf X}$ by its conditional law, and a missing example for $\alpha$. It also examined the [corrections](PROOF.md#corrections), confirmed them, and improved the reasons for two of them. After this review the following statements were added: `coupling`, `assumption_formulations` and `theorem_1_3_conditional`, `exists_alpha_eq` and `exists_percolation`. In a second pass the second agent compared these statements with the manuscript, and it checked that the expressions that Lean computes from the earlier statements and definitions had not changed. It also corrected several explanations in PROOF.md, in particular the examples that show why Lemma 3.4 and (3.15) need a correction.
 
 These agents are instances of the same AI model, so that their readings are not fully independent. The record does not contain a comparison by a mathematician. For such a comparison the statements and the definitions quoted or linked above have to be read together with the corresponding passages of the manuscript.
