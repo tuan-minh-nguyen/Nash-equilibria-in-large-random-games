@@ -50,6 +50,19 @@ theorem edgeSet_injective : Function.Injective (edgeSet (N := N)) := by
   revert s s'
   decide
 
+open scoped Classical in
+/-- Each partially oriented hypercube of the library is the one of a game. -/
+theorem exists_ofPayoff_eq (o : RandomGames.Orientation N) :
+    ∃ g : Fin N → Vertex N → ℝ, RandomGames.ofPayoff g = o := by
+  refine ⟨fun i u ↦ if RandomGames.Out o (RandomGames.Profile.flip u i) i then 1 else 0, ?_⟩
+  refine edgeSet_injective (Set.ext ?_)
+  rintro ⟨u, v⟩
+  refine exists_congr fun i ↦ and_congr_right fun _ ↦ ?_
+  rw [RandomGames.out_ofPayoff_iff, RandomGames.Profile.flip_flip]
+  by_cases h : RandomGames.Out o u i
+  · simp [h, h.not_flip]
+  · by_cases h' : RandomGames.Out o (RandomGames.Profile.flip u i) i <;> simp [h, h']
+
 theorem accessible_iff {H : Set (Vertex N × Vertex N)} {u v : Vertex N} :
     Accessible H u v ↔ Relation.ReflTransGen (fun a b ↦ (a, b) ∈ H) u v := by
   constructor
@@ -236,6 +249,18 @@ theorem isTransition_of_isAdmissible {κ₁ κ₂ : ℝ} {p : Set (Vertex N × V
       · rw [not_not.1 fun h ↦ hy ((hadm o).adj x hx y h),
           not_not.1 fun h ↦ hy ((hadm o').adj x (fun h ↦ hx (h5.2 h)) y h)]
 
+/-- The transition probabilities for the oriented hypercubes of the library. -/
+theorem AreTransitionProbabilities.isTransition {κ₁ κ₂ : ℝ}
+    {p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ}
+    (h : AreTransitionProbabilities P κ₁ κ₂ (orientedCube g) p) (hg : IsRandomGame P ν g)
+    (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) :
+    RandomGames.IsTransition (fun o ↦ p (edgeSet o)) (κ₁ * (N : ℝ) ^ (-κ₂)) := by
+  have hpos : ∀ o : RandomGames.Orientation N, P {ω | orientedCube g ω = edgeSet o} ≠ 0 := fun o ↦ by
+    rw [setOf_orientedCube_eq]
+    exact hg.measure_ne_zero hα o
+  exact isTransition_of_isAdmissible (fun o ↦ h.admissible (edgeSet o) (hpos o))
+    fun o o' x h3 y hy ↦ h.congr _ _ (hpos o) (hpos o') x h3 y hy
+
 /-- Under Assumption 1.2 there are transition probabilities for the oriented hypercubes of the library. -/
 theorem SatisfiesAssumption.exists_chain {κ₁ κ₂ : ℝ} {X : ℕ → Ω → Vertex N}
     (h : SatisfiesAssumption P κ₁ κ₂ (orientedCube g) X) (hg : IsRandomGame P ν g)
@@ -246,11 +271,10 @@ theorem SatisfiesAssumption.exists_chain {κ₁ κ₂ : ℝ} {X : ℕ → Ω →
   have hpos : ∀ o : RandomGames.Orientation N, P {ω | orientedCube g ω = edgeSet o} ≠ 0 := fun o ↦ by
     rw [setOf_orientedCube_eq]
     exact hg.measure_ne_zero hα o
-  refine ⟨fun o ↦ p (edgeSet o), isTransition_of_isAdmissible (fun o ↦ (h1 (edgeSet o) (hpos o)).2)
-    fun o o' x h3 y hy ↦ h2 _ _ (hpos o) (hpos o') x h3 y hy, fun o _ ↦ ?_, fun o _ t x ↦ ?_⟩
-  · have h3 := (h1 (edgeSet o) (hpos o)).1.start
+  refine ⟨fun o ↦ p (edgeSet o), h1.isTransition hg hα, fun o _ ↦ ?_, fun o _ t x ↦ ?_⟩
+  · have h3 := (h2 (edgeSet o) (hpos o)).start
     rwa [quenched, setOf_orientedCube_eq] at h3
-  · have h3 := (h1 (edgeSet o) (hpos o)).1.step t x
+  · have h3 := (h2 (edgeSet o) (hpos o)).step t x
     rw [quenched, setOf_orientedCube_eq] at h3
     have h4 : {ω | ∀ s ≤ t + 1, X s ω = x s} = {ω | ∀ s ≤ t, X s ω = x s} ∩ {ω | X (t + 1) ω = x (t + 1)} := by
       ext ω

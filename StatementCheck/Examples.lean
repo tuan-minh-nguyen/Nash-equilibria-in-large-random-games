@@ -1,5 +1,6 @@
 module
 
+public import StatementCheck.Extension
 public import StatementCheck.Theorems
 
 /-! # The examples of the manuscript, and the existence of the processes
@@ -7,7 +8,8 @@ public import StatementCheck.Theorems
 * `simpleWalk`, `simpleWalk_isAdmissible`: Example 1.1, the simple random walk on the hypercube, stopped at the PNEs.
 * `biasedWalk`, `biasedWalk_isAdmissible`: Example 1.2. For `λ_N = 1` this is the best response dynamic.
 * `exists_process`: for each law `ν` and for all transition probabilities that satisfy the conditions in Assumption 1.2
-  there are random games and processes that satisfy the hypotheses of Theorem 1.3. -/
+  there are random games and processes that satisfy the hypotheses of Theorem 1.3.
+* `exists_construction`: the random variables of Section 3 exist. -/
 
 @[expose] public section
 
@@ -175,18 +177,6 @@ end Transition
 
 section Existence
 
-/-- Each partially oriented hypercube of the library is the one of a game. -/
-theorem exists_ofPayoff_eq {N : ℕ} (o : RandomGames.Orientation N) :
-    ∃ g : Fin N → Vertex N → ℝ, RandomGames.ofPayoff g = o := by
-  refine ⟨fun i u ↦ if RandomGames.Out o (RandomGames.Profile.flip u i) i then 1 else 0, ?_⟩
-  refine edgeSet_injective (Set.ext ?_)
-  rintro ⟨u, v⟩
-  refine exists_congr fun i ↦ and_congr_right fun _ ↦ ?_
-  rw [RandomGames.out_ofPayoff_iff, RandomGames.Profile.flip_flip]
-  by_cases h : RandomGames.Out o u i
-  · simp [h, h.not_flip]
-  · by_cases h' : RandomGames.Out o (RandomGames.Profile.flip u i) i <;> simp [h, h']
-
 /-- The transition probabilities for the oriented hypercubes of the library. -/
 theorem IsAdmissibleFamily.isTransition {N : ℕ} {κ₁ κ₂ : ℝ}
     {p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ} (h : IsAdmissibleFamily κ₁ κ₂ p) :
@@ -322,9 +312,13 @@ theorem satisfiesAssumption_sample (hN : 1 ≤ N) (hp : IsAdmissibleFamily κ₁
       ∃ g : Fin N → Vertex N → ℝ, orientedEdges g = H := fun H hH ↦ by
     obtain ⟨ω, hω⟩ := nonempty_of_measure_ne_zero hH
     exact ⟨_, hω⟩
-  refine ⟨p, fun H hH ↦ ?_, fun H H' hH hH' x h ↦ ?_⟩
+  refine ⟨p, ⟨fun H hH ↦ ?_, fun H H' hH hH' x h ↦ ?_⟩, fun H hH ↦ ?_⟩
   · obtain ⟨g, rfl⟩ := hout H hH
-    refine ⟨?_, hp.1 g⟩
+    exact hp.1 g
+  · obtain ⟨g, rfl⟩ := hout H hH
+    obtain ⟨g', rfl⟩ := hout H' hH'
+    exact hp.2 g g' x h
+  · obtain ⟨g, rfl⟩ := hout H hH
     have hg := orientedEdges_eq g
     generalize RandomGames.ofPayoff g = o at hg
     rw [hg] at hH ⊢
@@ -355,9 +349,6 @@ theorem satisfiesAssumption_sample (hN : 1 ≤ N) (hp : IsAdmissibleFamily κ₁
           measurable_sampleWalk hN hp s (measurableSet_singleton _)
       rw [cond_apply h3, h2, hcyl, hcyl, RandomGames.clocksLaw_cylinder_succ hN hp.isTransition, ← mul_assoc,
         ENNReal.inv_mul_cancel (hcyl t x ▸ hx) (measure_ne_top _ _), one_mul]
-  · obtain ⟨g, rfl⟩ := hout H hH
-    obtain ⟨g', rfl⟩ := hout H' hH'
-    exact hp.2 g g' x h
 
 /-- **The existence of the processes.** For each law `ν` of the payoffs, and for all transition probabilities that satisfy
 the conditions in Assumption 1.2, there are random games `Γ_N` and processes `X^(N)`, `N ≥ 2`, on the same probability
@@ -372,6 +363,242 @@ theorem exists_process (ν : Measure ℝ) [IsProbabilityMeasure ν] {κ₁ κ₂
   ⟨Sample, inferInstance, sampleLaw ν, fun N i u ω ↦ ω.1 ⟨N, i, u⟩, fun N t ω ↦ sampleWalk (p N) t ω, inferInstance,
     fun N _ ↦ isRandomGame_sample ν N, fun N hN t ↦ measurable_sampleWalk (by omega) (hp N hN) t,
     fun N hN ↦ satisfiesAssumption_sample (by omega) (hp N hN)⟩
+
+/-! ### The existence of the random variables in Section 3 -/
+
+/-- The times `S_k` exist for each path. -/
+theorem exists_areDiscoveryTimes (β : ℝ) (D : Set (Vertex N)) (x : ℕ → Vertex N) :
+    ∃ S, AreDiscoveryTimes β D x S := by
+  -- the time `S_{k+1}` for given values of `S_0, …, S_k`
+  let next : (ℕ → ℕ∞) → ℕ → ℕ∞ := fun S k ↦ ⨅ (t : ℕ) (_ : S k < t ∧ x t ∈ neighbourhood β D ∧
+    ∀ j, 1 ≤ j → j ≤ k → x t ∉ cluster β D (x (S j).toNat)), (t : ℕ∞)
+  let F : ℕ → ℕ → ℕ∞ := fun k ↦ Nat.rec (fun _ ↦ 0) (fun k S ↦ Function.update S (k + 1) (next S k)) k
+  have hF : ∀ k, F (k + 1) = Function.update (F k) (k + 1) (next (F k) k) := fun _ ↦ rfl
+  have h1 : ∀ k j, j ≤ k → F k j = F j j := by
+    intro k
+    induction k with
+    | zero => exact fun j hj ↦ by rw [Nat.le_zero.1 hj]
+    | succ k ih =>
+      intro j hj
+      rcases Nat.le_succ_iff.1 hj with hj | rfl
+      · rw [hF, Function.update_of_ne (by omega), ih j hj]
+      · rfl
+  refine ⟨fun k ↦ F k k, rfl, fun k ↦ ?_⟩
+  have h2 : F (k + 1) (k + 1) = next (F k) k := by rw [hF, Function.update_self]
+  simp only [h2, next]
+  refine iInf_congr fun t ↦ iInf_congr_Prop (and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_) fun _ ↦ rfl
+  exact forall_congr' fun j ↦ forall₂_congr fun _ hj ↦ by rw [h1 k j hj]
+
+omit [IsProbabilityMeasure ν] in
+/-- A random game stays a random game if the payoffs are composed with a measure preserving map. -/
+theorem IsRandomGame.comp {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω} {P' : Measure Ω'}
+    {g : Fin N → Vertex N → Ω' → ℝ} (h : IsRandomGame P' ν g) {f : Ω → Ω'} (hf : MeasurePreserving f P P') :
+    IsRandomGame P ν fun i u ω ↦ g i u (f ω) := by
+  refine ⟨fun i u ↦ (h.measurable i u).comp hf.measurable, iIndepFun_comp hf (fun a ↦ h.measurable a.1 a.2) h.indep,
+    fun i u ↦ ?_⟩
+  rw [← h.law i u, ← hf.map_eq, Measure.map_map (h.measurable i u) hf.measurable]
+  rfl
+
+/-- The payoffs, the clocks of the process, and the clocks of the vertices, for all numbers of players. -/
+abbrev Sample' : Type := Sample × ∀ N : ℕ, Vertex N → ℝ
+
+/-- The law of the clocks of the vertices. -/
+noncomputable def vertexClockLaw : Measure (∀ N : ℕ, Vertex N → ℝ) :=
+  Measure.infinitePi fun N ↦ Measure.pi fun _ : Vertex N ↦ expMeasure 1
+
+instance : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
+
+instance : IsProbabilityMeasure vertexClockLaw := by
+  rw [vertexClockLaw]
+  infer_instance
+
+/-- The extension of the process with `N` players that is constructed from the clocks. -/
+noncomputable def sampleExtension (β : ℝ) (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (t : ℕ)
+    (ω : Sample') : Vertex N :=
+  RandomGames.walk (fun o ↦ p (edgeSet o)) (sampleCube N ω.1) (designatedFor β (ω.2 N) (sampleCube N ω.1))
+    (ω.1.2 N) t
+
+/-- The event that the oriented hypercube is `o`, that `A` is the set of the designated vertices, and that the path belongs
+to a set. -/
+theorem measure_sample' (β : ℝ) (o : RandomGames.Orientation N) (A : Finset (Vertex N)) {C : Set (RandomGames.Clocks N)}
+    (hC : MeasurableSet C) :
+    ((sampleLaw ν).prod vertexClockLaw) {ω | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ C) ∧ designatedFor β (ω.2 N) o = A} =
+      sampleLaw ν {ω | sampleCube N ω = o} * RandomGames.clocksLaw N C *
+        vertexClockLaw {y | designatedFor β (y N) o = A} := by
+  have h1 : {ω : Sample' | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ C) ∧ designatedFor β (ω.2 N) o = A} =
+      ({y | RandomGames.ofPayoff (fun i u ↦ y ⟨N, i, u⟩) = o} ×ˢ ((fun χ : ∀ N, RandomGames.Clocks N ↦ χ N) ⁻¹' C)) ×ˢ
+        {y | designatedFor β (y N) o = A} := rfl
+  have h2 : {ω : Sample | sampleCube N ω = o} =
+      {y | RandomGames.ofPayoff (fun i u ↦ y ⟨N, i, u⟩) = o} ×ˢ Set.univ := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, and_true]
+    rfl
+  rw [h1, Measure.prod_prod, h2, sampleLaw, Measure.prod_prod, Measure.prod_prod, measure_univ, mul_one,
+    (measurePreserving_eval_infinitePi RandomGames.clocksLaw N).measure_preimage hC.nullMeasurableSet]
+
+theorem measurableSet_sample_designatedFor (β : ℝ) (o : RandomGames.Orientation N) (A : Finset (Vertex N)) :
+    MeasurableSet {ω : Sample' | designatedFor β (ω.2 N) o = A} :=
+  (show Measurable fun ω : Sample' ↦ ω.2 N from (measurable_pi_apply N).comp measurable_snd)
+    (measurableSet_designatedFor o A)
+
+theorem measurable_sampleExtension (β : ℝ) (hN : 1 ≤ N) (hp : IsAdmissibleFamily κ₁ κ₂ p) (t : ℕ) :
+    Measurable (sampleExtension β p t) := by
+  refine measurable_to_countable' fun v ↦ ?_
+  have h1 : sampleExtension β p t ⁻¹' {v} = ⋃ o, ⋃ A, (({ω : Sample' | sampleCube N ω.1 = o} ∩
+      {ω : Sample' | designatedFor β (ω.2 N) o = A}) ∩
+        {ω : Sample' | RandomGames.walk (fun o ↦ p (edgeSet o)) o A (ω.1.2 N) t = v}) := by
+    ext ω
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iUnion]
+    constructor
+    · exact fun h ↦ ⟨_, _, ⟨rfl, rfl⟩, h⟩
+    · rintro ⟨o, A, ⟨rfl, rfl⟩, h⟩
+      exact h
+  rw [h1]
+  refine MeasurableSet.iUnion fun o ↦ MeasurableSet.iUnion fun A ↦ MeasurableSet.inter (MeasurableSet.inter ?_ ?_) ?_
+  · exact (measurable_fst.comp measurable_fst) (measurableSet_sampleCube o)
+  · exact measurableSet_sample_designatedFor β o A
+  · exact ((measurable_pi_apply N).comp (measurable_snd.comp measurable_fst))
+      (RandomGames.measurable_walk hN hp.isTransition o A t (measurableSet_singleton v))
+
+theorem designatedSet_sample (β : ℝ) (ω : Sample') :
+    designatedSet β (orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω) (ω.2 N) =
+      designatedFor β (ω.2 N) (sampleCube N ω.1) := by
+  rw [orientedCube_eq, designatedSet_edgeSet]
+  rfl
+
+/-- The extension satisfies the condition in Definition 3.1. -/
+theorem isExtension_sample (β : ℝ) (hN : 1 ≤ N) (hp : IsAdmissibleFamily κ₁ κ₂ p) :
+    IsExtension ((sampleLaw ν).prod vertexClockLaw) (orientedCube fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩)
+      (fun ω ↦ designatedSet β (orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω) (ω.2 N)) p
+      (sampleExtension β p) := by
+  -- the possible values of the oriented hypercube and of the set of the designated vertices
+  have hval : ∀ H A, ((sampleLaw ν).prod vertexClockLaw)
+      {ω | orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω = H ∧
+        designatedSet β (orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω) (ω.2 N) = A} ≠ 0 →
+      ∃ (o : RandomGames.Orientation N) (A' : Finset (Vertex N)), edgeSet o = H ∧ (A' : Set (Vertex N)) = A := by
+    intro H A h
+    obtain ⟨ω, h1, h2⟩ := nonempty_of_measure_ne_zero h
+    exact ⟨_, _, (orientedCube_eq _ _).symm.trans h1, (designatedSet_sample β ω).symm.trans h2⟩
+  have hset : ∀ (o : RandomGames.Orientation N) (A : Finset (Vertex N)),
+      {ω : Sample' | orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω = edgeSet o ∧
+        designatedSet β (orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω) (ω.2 N) = A} =
+      {ω | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ (Set.univ : Set (RandomGames.Clocks N))) ∧
+        designatedFor β (ω.2 N) o = A} := by
+    intro o A
+    ext ω
+    have h1 : orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω = edgeSet o ↔ sampleCube N ω.1 = o := by
+      rw [orientedCube_eq]
+      exact edgeSet_injective.eq_iff
+    rw [Set.mem_ofPred_eq, designatedSet_sample, Finset.coe_inj, h1]
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, and_true]
+    exact and_congr_right fun h ↦ by rw [h]
+  -- the conditional probabilities of the events that depend on finitely many steps
+  have hcyl : ∀ (o : RandomGames.Orientation N) (A : Finset (Vertex N)), ((sampleLaw ν).prod vertexClockLaw)
+      {ω : Sample' | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ (Set.univ : Set (RandomGames.Clocks N))) ∧
+        designatedFor β (ω.2 N) o = A} ≠ 0 → ∀ (t : ℕ) (x : ℕ → Vertex N),
+      ProbabilityTheory.cond ((sampleLaw ν).prod vertexClockLaw)
+        {ω : Sample' | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ (Set.univ : Set (RandomGames.Clocks N))) ∧
+          designatedFor β (ω.2 N) o = A} {ω | ∀ s ≤ t, sampleExtension β p s ω = x s} =
+        RandomGames.clocksLaw N {χ | ∀ s ≤ t, RandomGames.walk (fun o ↦ p (edgeSet o)) o A χ s = x s} := by
+    intro o A hoA t x
+    have hE : MeasurableSet {ω : Sample' | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ (Set.univ : Set (RandomGames.Clocks N))) ∧
+        designatedFor β (ω.2 N) o = A} := by
+      refine MeasurableSet.inter (MeasurableSet.inter ?_ ?_) ?_
+      · exact (measurable_fst.comp measurable_fst) (measurableSet_sampleCube o)
+      · exact MeasurableSet.univ
+      · exact measurableSet_sample_designatedFor β o A
+    have hC := measurableSet_path_le (RandomGames.measurable_walk hN hp.isTransition o A) t x
+    have h2 : {ω : Sample' | (sampleCube N ω.1 = o ∧ ω.1.2 N ∈ (Set.univ : Set (RandomGames.Clocks N))) ∧
+        designatedFor β (ω.2 N) o = A} ∩ {ω | ∀ s ≤ t, sampleExtension β p s ω = x s} =
+        {ω | (sampleCube N ω.1 = o ∧
+          ω.1.2 N ∈ {χ | ∀ s ≤ t, RandomGames.walk (fun o ↦ p (edgeSet o)) o A χ s = x s}) ∧
+            designatedFor β (ω.2 N) o = A} := by
+      ext ω
+      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_univ, and_true]
+      constructor
+      · rintro ⟨⟨h3, h4⟩, h5⟩
+        refine ⟨⟨h3, fun s hs ↦ ?_⟩, h4⟩
+        have h6 := h5 s hs
+        rwa [sampleExtension, h3, h4] at h6
+      · rintro ⟨⟨h3, h5⟩, h4⟩
+        exact ⟨⟨h3, h4⟩, fun s hs ↦ by rw [sampleExtension, h3, h4]; exact h5 s hs⟩
+    rw [measure_sample' β o A MeasurableSet.univ, measure_univ, mul_one] at hoA
+    rw [cond_apply hE, h2, measure_sample' β o A hC, measure_sample' β o A MeasurableSet.univ, measure_univ, mul_one,
+      mul_right_comm, ← mul_assoc, ENNReal.inv_mul_cancel hoA (by finiteness), one_mul]
+  constructor
+  · intro H A h
+    obtain ⟨o, A', rfl, rfl⟩ := hval H A h
+    rw [hset] at h ⊢
+    have := cond_isProbabilityMeasure (μ := (sampleLaw ν).prod vertexClockLaw) h
+    have h1 : {ω : Sample' | sampleExtension β p 0 ω = zero N} = Set.univ := Set.eq_univ_of_forall fun ω ↦ rfl
+    rw [h1, measure_univ]
+  · intro H A h t x hx
+    obtain ⟨o, A', rfl, rfl⟩ := hval H A h
+    rw [hset] at h hx ⊢
+    have h2 : {ω : Sample' | ∀ s ≤ t, sampleExtension β p s ω = x s} ∩
+        {ω | sampleExtension β p (t + 1) ω = x (t + 1)} =
+        {ω | ∀ s ≤ t + 1, sampleExtension β p s ω = x s} := by
+      ext ω
+      constructor
+      · rintro ⟨h3, h4⟩ s hs
+        rcases Nat.le_succ_iff.1 hs with hs | rfl
+        · exact h3 s hs
+        · exact h4
+      · exact fun h ↦ ⟨fun s hs ↦ h s (by omega), h (t + 1) le_rfl⟩
+    rw [cond_apply (measurableSet_path_le (measurable_sampleExtension β hN hp) t x), h2, hcyl o A' h, hcyl o A' h,
+      RandomGames.clocksLaw_cylinder_walk hN hp.isTransition, ← mul_assoc,
+      ENNReal.inv_mul_cancel (hcyl o A' h t x ▸ hx) (measure_ne_top _ _), one_mul]
+    congr 1
+    by_cases h4 : ∃ s ≤ t, x s ∈ (A' : Set (Vertex N))
+    · have h5 : ∃ s ≤ t, x s ∈ A' := h4
+      simp only [h4, h5, if_true, decide_true, RandomGames.row, RandomGames.srw, adj_iff]
+    · have h5 : ¬∃ s ≤ t, x s ∈ A' := h4
+      simp only [h4, h5, if_false, decide_false, RandomGames.row, Bool.false_eq_true]
+
+/-- **The existence of the random variables in Section 3.** For each law `ν` of the payoffs, and for all transition
+probabilities that satisfy the conditions in Assumption 1.2, there are random games, clocks `η^v` and processes `X̃` that
+satisfy the hypotheses of Lemmas 3.3, 3.5 and 3.6. -/
+theorem exists_construction (ν : Measure ℝ) [IsProbabilityMeasure ν] (β : ℝ) {κ₁ κ₂ : ℝ}
+    (p : ∀ N, Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ)
+    (hp : ∀ N, 2 ≤ N → IsAdmissibleFamily κ₁ κ₂ (p N)) :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)
+      (η : ∀ N, Vertex N → Ω → ℝ) (D : ∀ N, Ω → Set (Vertex N)) (X : ∀ N, ℕ → Ω → Vertex N) (S : ℕ → ℕ → Ω → ℕ∞),
+      IsProbabilityMeasure P ∧ (∀ N, 2 ≤ N → IsRandomGame P ν (g N)) ∧
+        ∀ N, 2 ≤ N → IsConstruction P β κ₁ κ₂ (g N) (η N) (p N) (D N) (X N) (S N) := by
+  let D : ∀ N, Sample' → Set (Vertex N) := fun N ω ↦
+    designatedSet β (orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω) (ω.2 N)
+  let X : ∀ N, ℕ → Sample' → Vertex N := fun N t ω ↦ sampleExtension β (p N) t ω
+  choose S hS using fun (N : ℕ) (ω : Sample') ↦ exists_areDiscoveryTimes β (D N ω) fun t ↦ X N t ω
+  have hsnd : MeasurePreserving (Prod.snd : Sample' → _) ((sampleLaw ν).prod vertexClockLaw) vertexClockLaw :=
+    measurePreserving_snd
+  have hfst : MeasurePreserving (Prod.fst : Sample' → _) ((sampleLaw ν).prod vertexClockLaw) (sampleLaw ν) :=
+    measurePreserving_fst
+  refine ⟨Sample', inferInstance, (sampleLaw ν).prod vertexClockLaw, fun N i u ω ↦ ω.1.1 ⟨N, i, u⟩,
+    fun N v ω ↦ ω.2 N v, D, X, fun N k ω ↦ S N ω k, inferInstance, fun N _ ↦ (isRandomGame_sample ν N).comp hfst,
+    fun N hN ↦ ?_⟩
+  have hN1 : 1 ≤ N := by omega
+  have heval : MeasurePreserving (fun ω : Sample' ↦ ω.2 N) ((sampleLaw ν).prod vertexClockLaw)
+      (Measure.pi fun _ : Vertex N ↦ expMeasure 1) :=
+    (measurePreserving_eval_infinitePi (fun N ↦ Measure.pi fun _ : Vertex N ↦ expMeasure 1) N).comp hsnd
+  refine ⟨fun v ↦ (measurable_pi_apply v).comp heval.measurable, ?_, fun v ↦ ?_, ?_, fun ω ↦ rfl, ?_,
+    measurable_sampleExtension β hN1 (hp N hN), isExtension_sample β hN1 (hp N hN), fun ω ↦ hS N ω⟩
+  · exact iIndepFun_comp heval (fun v ↦ measurable_pi_apply v)
+      (iIndepFun_pi (X := fun _ : Vertex N ↦ (id : ℝ → ℝ)) fun _ ↦ aemeasurable_id)
+  · exact ((measurePreserving_eval (fun _ : Vertex N ↦ expMeasure 1) v).comp heval).map_eq
+  · exact indepFun_prod (X := fun (ω : Sample) (a : Fin N × Vertex N) ↦ ω.1 ⟨N, a.1, a.2⟩)
+      (Y := fun (y : ∀ N, Vertex N → ℝ) v ↦ y N v) (by fun_prop) (by fun_prop)
+  · -- the transition probabilities
+    have hout : ∀ H, ((sampleLaw ν).prod vertexClockLaw)
+        {ω | orientedCube (fun i u (ω : Sample') ↦ ω.1.1 ⟨N, i, u⟩) ω = H} ≠ 0 →
+        ∃ g : Fin N → Vertex N → ℝ, orientedEdges g = H := fun H hH ↦ by
+      obtain ⟨ω, hω⟩ := nonempty_of_measure_ne_zero hH
+      exact ⟨_, hω⟩
+    refine ⟨fun H hH ↦ ?_, fun H H' hH hH' x h ↦ ?_⟩
+    · obtain ⟨g, rfl⟩ := hout H hH
+      exact (hp N hN).1 g
+    · obtain ⟨g, rfl⟩ := hout H hH
+      obtain ⟨g', rfl⟩ := hout H' hH'
+      exact (hp N hN).2 g g' x h
 
 end Existence
 

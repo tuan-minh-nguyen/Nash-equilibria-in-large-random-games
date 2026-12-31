@@ -230,4 +230,16 @@ theorem IsExtendedChain.measureReal_eq_integral (h : IsExtendedChain P G 𝒟 X 
   refine sum_congr rfl fun D _ ↦ ?_
   rw [h.measureReal_inter hN hp hX (hmeas o D) (h𝓔 o D), hset, hind, hlaw, mul_assoc]
 
+/-- The event that the first `k` clusters are discovered and that a condition holds at their discovery times is a
+measurable subset of the space of paths. -/
+theorem measurableSet_discovers {m : ℕ} {D : Finset (Profile N)} (Q : (ℕ → Profile N) → ℕ → Prop) (k : ℕ) (e : ℕ := 0)
+    (hQ : ∀ x x' t, (∀ s ≤ t + e, x s = x' s) → ∀ r ≤ t, Q x r → Q x' r) :
+    MeasurableSet {x : ℕ → Profile N | Discovers m D x (Q x) k} := by
+  have h1 : {x : ℕ → Profile N | Discovers m D x (Q x) k} = ⋃ t, {x | ∃ W, Disc m D x (Q x) k t W} := by
+    ext x
+    simp only [Discovers, Set.mem_ofPred_eq, Set.mem_iUnion]
+  rw [h1]
+  refine MeasurableSet.iUnion fun t ↦ measurableSet_path (t + e) fun x x' hx ⟨W, h⟩ ↦ ⟨W, ?_⟩
+  exact h.congr (fun r hr ↦ hx r (by omega)) (hQ x x' t hx)
+
 end RandomGames

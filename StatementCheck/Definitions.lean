@@ -112,18 +112,23 @@ structure IsAdmissible (κ₁ κ₂ : ℝ) (H : Set (Vertex N × Vertex N)) (p :
   adj : ∀ x ∉ pneSet H, ∀ y, p x y ≠ 0 → Adj x y
   le : ∀ x ∉ pneSet H, ∀ y, Adj x y → (x, y) ∈ H → κ₁ * (N : ℝ) ^ (-κ₂) ≤ p x y
 
-/-- Assumption 1.2 for the process `X` in the random medium `G`, with the constants `κ₁` and `κ₂`. For each possible
-outcome `H` of `G`, the process is under `P_H` a time-homogeneous Markov chain that starts from `𝟎`, its transition
-probabilities `p H x y` satisfy the conditions above, and for `y ∼ x` they depend on `H` only through the orientations
-of the edges that are incident to `x`. -/
+/-- The conditions in Assumption 1.2 on the family `p H x y` of transition probabilities, for the possible outcomes `H` of
+the random medium `G`: the conditions above hold, and for `y ∼ x` the number `p H x y` depends on `H` only through the
+orientations of the edges that are incident to `x`. -/
+structure AreTransitionProbabilities (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Vertex N × Vertex N))
+    (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) : Prop where
+  admissible : ∀ H, P {ω | G ω = H} ≠ 0 → IsAdmissible κ₁ κ₂ H (p H)
+  congr : ∀ H H', P {ω | G ω = H} ≠ 0 → P {ω | G ω = H'} ≠ 0 → ∀ x,
+    (∀ y, Adj x y → ((x, y) ∈ H ↔ (x, y) ∈ H') ∧ ((y, x) ∈ H ↔ (y, x) ∈ H')) →
+    ∀ y, Adj x y → p H x y = p H' x y
+
+/-- Assumption 1.2 for the process `X` in the random medium `G`, with the constants `κ₁` and `κ₂`: for each possible outcome
+`H` of `G`, the process is under `P_H` a time-homogeneous Markov chain that starts from `𝟎`, and its transition
+probabilities satisfy the conditions above. -/
 def SatisfiesAssumption (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Vertex N × Vertex N)) (X : ℕ → Ω → Vertex N) :
     Prop :=
-  ∃ p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ,
-    (∀ H, P {ω | G ω = H} ≠ 0 →
-      IsMarkovChain (quenched P G H) X (zero N) (p H) ∧ IsAdmissible κ₁ κ₂ H (p H)) ∧
-    ∀ H H', P {ω | G ω = H} ≠ 0 → P {ω | G ω = H'} ≠ 0 → ∀ x,
-      (∀ y, Adj x y → ((x, y) ∈ H ↔ (x, y) ∈ H') ∧ ((y, x) ∈ H ↔ (y, x) ∈ H')) →
-      ∀ y, Adj x y → p H x y = p H' x y
+  ∃ p, AreTransitionProbabilities P κ₁ κ₂ G p ∧
+    ∀ H, P {ω | G ω = H} ≠ 0 → IsMarkovChain (quenched P G H) X (zero N) (p H)
 
 /-! ### Hitting times and events with high probability (Section 1.5) -/
 
@@ -308,6 +313,22 @@ def eventA (k : ℕ) : Set Ω :=
 /-- The event `𝒢_k = ⋂_{i = 1}^k (𝒜_i^c ∩ ℬ_i ∩ 𝒥_i)`. -/
 def eventG (k : ℕ) : Set Ω :=
   ⋂ i ∈ Finset.Icc 1 k, (eventA β D X S i)ᶜ ∩ eventB β G D X S i ∩ eventJ β D X S i
+
+/-- The random variables in Section 3 for the game with `N` players. The clocks `η^v` are independent exponential random
+variables with parameter `1` that are independent of the payoffs, `D` is the set `𝒟` of the designated vertices, `X` is the
+extension `X̃` of a process that satisfies Assumption 1.2, and `S k` is the time `S_k`. -/
+structure IsConstruction (P : Measure Ω) (β κ₁ κ₂ : ℝ) (g : Fin N → Vertex N → Ω → ℝ) (η : Vertex N → Ω → ℝ)
+    (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (D : Ω → Set (Vertex N)) (X : ℕ → Ω → Vertex N)
+    (S : ℕ → Ω → ℕ∞) : Prop where
+  clock_measurable : ∀ v, Measurable (η v)
+  clock_indep : iIndepFun η P
+  clock_law : ∀ v, P.map (η v) = expMeasure 1
+  clock_indep_payoff : IndepFun (fun ω (a : Fin N × Vertex N) ↦ g a.1 a.2 ω) (fun ω v ↦ η v ω) P
+  designated_eq : ∀ ω, D ω = designatedSet β (orientedCube g ω) fun v ↦ η v ω
+  transition : AreTransitionProbabilities P κ₁ κ₂ (orientedCube g) p
+  measurable : ∀ t, Measurable (X t)
+  extension : IsExtension P (orientedCube g) D p X
+  times : ∀ ω, AreDiscoveryTimes β (D ω) (fun t ↦ X t ω) fun k ↦ S k ω
 
 end Extension
 

@@ -2,6 +2,7 @@ module
 
 public import RandomGames.Orientation.Fragment
 public import RandomGames.Probability.Monotone
+public import StatementCheck.Extension
 public import StatementCheck.Percolation
 
 /-! # The lemmas of the manuscript
@@ -138,6 +139,209 @@ theorem lemma_2_5 (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) :
   exact hcon U hU
 
 end Hypercube
+
+/-! ### Absorbing sets clustering together (Section 3.2) -/
+
+section Clusters
+
+variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (ν : Measure ℝ)
+  [IsProbabilityMeasure ν] (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)
+  (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N))
+
+omit [IsProbabilityMeasure ν] in
+include hα in
+theorem beta_pos : 0 < beta ν := by rw [beta]; linarith [hα.2]
+
+omit [IsProbabilityMeasure ν] in
+include hα in
+theorem beta_lt_half : beta ν < 1 / 2 := by rw [beta]; linarith [hα.1]
+
+/-- A lower bound for the probability of an event from an upper bound for the complement. -/
+theorem one_sub_le_measureReal {A B : Set Ω} {b : ℝ} (h : Aᶜ ⊆ B) (hb : P.real B ≤ b) : 1 - b ≤ P.real A := by
+  have h1 := measureReal_union_le (μ := P) A Aᶜ
+  rw [Set.union_compl_self, probReal_univ] at h1
+  have h2 := measureReal_mono (μ := P) h
+  linarith
+
+include hα hg in
+/-- **Lemma 3.4, corrected.** Let `η^v` be the clocks and let `ζ` be another random element, for example the clocks `χ`,
+such that `(η, ζ)` is independent of the payoffs. There is `θ ∈ (0, 1)` such that for all sufficiently large `N` the
+following holds.
+
+(i) With a probability of at least `1 - θ^N`, each vertex has at most `m_β` neighbours with at most `2 m_β` outgoing edges.
+
+(ii) Let `𝔡` be a deterministic set with at most `m_β` vertices, and let `A` be an event that is determined by the oriented
+hypercube, `η` and `ζ`, with `P(A, W(𝔡) ∩ 𝒟 = 𝔡) > 0`. Suppose that the occurrence of `A` does not depend on the
+orientations of the edges that are incident to a trap with at most `m_β` vertices whose designated vertex belongs to `𝔡`, as
+long as the set `𝒟` does not change. Then the conditional probability, given `A` and `W(𝔡) ∩ 𝒟 = 𝔡`, that `𝔡` is not a
+subset of `PNE_N` and that the event in (i) occurs is at most `θ^N`. -/
+theorem lemma_3_4_corrected (η : ∀ N, Vertex N → Ω → ℝ) {Z : ℕ → Type*} [∀ N, MeasurableSpace (Z N)]
+    (ζ : ∀ N, Ω → Z N) (hη : ∀ N, 2 ≤ N → ∀ v, Measurable (η N v)) (hζ : ∀ N, 2 ≤ N → Measurable (ζ N))
+    (hind : ∀ N, 2 ≤ N →
+      IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) (fun ω ↦ (fun v ↦ η N v ω, ζ N ω)) P) :
+    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,
+      P.real {ω | ¬IsUncrowded (beta ν) (orientedCube (g N) ω)} ≤ θ ^ N ∧
+      ∀ (𝔡 : Finset (Vertex N)) (A : Set (Vertex N × Vertex N) → (Vertex N → ℝ) → Z N → Prop),
+        𝔡.card ≤ mBeta (beta ν) → (∀ H, MeasurableSet {z : (Vertex N → ℝ) × Z N | A H z.1 z.2}) →
+        (∀ (g₁ g₂ : Fin N → Vertex N → ℝ) (y : Vertex N → ℝ) (z : Z N) (T : Finset (Vertex N)) (v : Vertex N),
+          A (orientedEdges g₁) y z → IsTrap (orientedEdges g₁) T → T.card ≤ mBeta (beta ν) → IsDesignated y T v →
+          v ∈ 𝔡 → (∀ u w, u ∉ T → w ∉ T → ((u, w) ∈ orientedEdges g₂ ↔ (u, w) ∈ orientedEdges g₁)) →
+          designatedSet (beta ν) (orientedEdges g₂) y = designatedSet (beta ν) (orientedEdges g₁) y →
+          A (orientedEdges g₂) y z) →
+        0 < P {ω | A (orientedCube (g N) ω) (fun v ↦ η N v ω) (ζ N ω) ∧
+          neighbourhood (beta ν) 𝔡 ∩ designatedSet (beta ν) (orientedCube (g N) ω) (fun v ↦ η N v ω) = 𝔡} →
+        (ProbabilityTheory.cond P {ω | A (orientedCube (g N) ω) (fun v ↦ η N v ω) (ζ N ω) ∧
+          neighbourhood (beta ν) 𝔡 ∩ designatedSet (beta ν) (orientedCube (g N) ω) (fun v ↦ η N v ω) = 𝔡}).real
+          {ω | ¬(𝔡 : Set (Vertex N)) ⊆ pneSet (orientedCube (g N) ω) ∧
+            IsUncrowded (beta ν) (orientedCube (g N) ω)} ≤ θ ^ N := by
+  have h0 := beta_pos ν hα
+  have h1 := beta_lt_half ν hα
+  obtain ⟨θ₁, hθ₁, h2⟩ := exists_pow_bound_of_expSmall P ν g hg rfl h0.le h1.le
+    (RandomGames.expSmall_not_uncrowded h0 h1)
+  obtain ⟨θ₂, hθ₂, h3⟩ := RandomGames.expSmall_comparisonConst h0 h1 (mBeta (beta ν))
+  refine ⟨max θ₁ θ₂, ⟨lt_max_of_lt_left hθ₁.1, max_lt hθ₁.2 hθ₂.2⟩, ?_⟩
+  filter_upwards [h2, h3, eventually_ge_atTop 2] with N h4 h5 hN
+  constructor
+  · refine le_trans (le_of_eq ?_) (h4.trans (pow_le_pow_left₀ hθ₁.1.le (le_max_left _ _) N))
+    simp only [orientedCube_eq, isUncrowded_edgeSet]
+    rfl
+  · intro 𝔡 A h𝔡 hA hinv hpos
+    obtain ⟨h6, h7⟩ := measureReal_not_isPNE_le (hg N hN) h0 h1 (by omega) (hη N hN) (hζ N hN) (hind N hN) 𝔡 A h𝔡 hA
+      hinv
+    rw [measureReal_def, cond_apply h6, ENNReal.toReal_mul, ENNReal.toReal_inv, inv_mul_le_iff₀
+      (ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)), mul_comm]
+    refine h7.trans (mul_le_mul_of_nonneg_right ?_ measureReal_nonneg)
+    exact h5.trans (pow_le_pow_left₀ hθ₂.1.le (le_max_right _ _) N)
+
+variable {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (η : ∀ N, Vertex N → Ω → ℝ)
+  (p : ∀ N, Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (D : ∀ N, Ω → Set (Vertex N))
+  (X : ∀ N, ℕ → Ω → Vertex N) (S : ℕ → ℕ → Ω → ℕ∞)
+  (h : ∀ N, 2 ≤ N → IsConstruction P (beta ν) κ₁ κ₂ (g N) (η N) (p N) (D N) (X N) (S N))
+
+include hα hg hκ₁ h in
+/-- **Lemma 3.3.** There is `θ ∈ (0, 1)` such that `P(⋂_{k = 1}^{q_N} 𝒥_k) ≥ 1 - θ^N` for all sufficiently large `N`: with this
+probability, `S_k < ∞` and the cluster of `X̃_{S_k}` is good for `1 ≤ k ≤ q_N`. -/
+theorem lemma_3_3 : ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,
+    1 - θ ^ N ≤ P.real (⋂ k ∈ Finset.Icc 1 (clusterNumber N), eventJ (beta ν) (D N) (X N) (S N) k) := by
+  have h0 := beta_pos ν hα
+  have h1 := beta_lt_half ν hα
+  obtain ⟨f, ⟨θ, hθ, hf⟩, hf'⟩ := RandomGames.expSmall_not_discovers h0 h1 RandomGames.subExp_clusterNumber
+  refine ⟨θ, hθ, ?_⟩
+  filter_upwards [hf, eventually_ge_atTop 2] with N hN hN2
+  have h2 := h N hN2
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have h3 := h2.measureReal_le (hg N hN2) hα (by omega) h0.le h1.le
+    (𝓔 := NotAllGood (mBeta (beta ν)) (RandomGames.clusterNumber N)) (measurableSet_notAllGood _ _)
+    fun y ↦ hf' N (by omega) _ _ (h2.transition.isTransition (hg N hN2) hα) (by positivity) _
+      fun U hU ↦ RandomGames.minClock_mem y hU
+  refine one_sub_le_measureReal P (fun ω hω ↦ ?_) (h3.trans hN)
+  by_contra hcon
+  refine hω (Set.mem_iInter₂.2 fun k hk ↦ ?_)
+  rw [Finset.mem_Icc] at hk
+  have h4 := h2.times ω
+  rw [h2.designated_coe] at h4
+  exact (mem_eventJ_iff (h2.designated_coe ω)).2
+    ((h4.discovers_iff k).1 (not_not.1 hcon k hk.2) k hk.1 le_rfl)
+
+include hα hg hκ₁ h in
+/-- **Lemma 3.5.** There is `θ ∈ (0, 1)` such that `P(⋂_{k = 1}^{q_N} (ℬ_k ∩ 𝒥_k)) ≥ 1 - θ^N` for all sufficiently large
+`N`. -/
+theorem lemma_3_5 : ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,
+    1 - θ ^ N ≤ P.real (⋂ k ∈ Finset.Icc 1 (clusterNumber N),
+      eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) k ∩ eventJ (beta ν) (D N) (X N) (S N) k) := by
+  have h0 := beta_pos ν hα
+  have h1 := beta_lt_half ν hα
+  obtain ⟨f, ⟨θ, hθ, hf⟩, hf'⟩ := RandomGames.expSmall_not_only_equilibria h0 h1 RandomGames.subExp_clusterNumber
+  refine ⟨θ, hθ, ?_⟩
+  filter_upwards [hf, eventually_ge_atTop 2] with N hN hN2
+  have h2 := h N hN2
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have h3 := h2.measureReal_le (hg N hN2) hα (by omega) h0.le h1.le
+    (𝓔 := NotAllPNE (mBeta (beta ν)) (RandomGames.clusterNumber N)) (measurableSet_notAllPNE _ _)
+    fun y ↦ (RandomGames.ProbVec.annealed_mono _ fun o χ ↦ Or.inr).trans
+      (hf' N (by omega) _ _ (h2.transition.isTransition (hg N hN2) hα) (by positivity) _
+        fun U hU ↦ RandomGames.minClock_mem y hU)
+  refine one_sub_le_measureReal P (fun ω hω ↦ ?_) (h3.trans hN)
+  by_contra hcon
+  exact hω ((mem_iInter_eventBJ_iff (orientedCube_eq (g N) ω) (h2.designated_coe ω) (h2.times ω) _).2 hcon)
+
+include hα hg hκ₁ hκ₂ h in
+/-- **Lemma 3.6.** There are positive constants `K₁` and `K₂` and `θ ∈ (0, 1)` such that for all sufficiently large `N` the
+following holds. We have `P(𝟎 ∈ Π_N) ≤ θ^N`, and for `1 ≤ k ≤ q_N`
+
+`P(𝒜_k ∣ ℬ_k ∩ 𝒥_k ∩ 𝒢_{k-1} ∩ {𝟎 ∉ Π_N}) ≥ K₁ N^(-K₂)`,
+
+if the event in the condition has a positive probability. (The event `{𝟎 ∉ Π_N}` does not occur in the manuscript.) -/
+theorem lemma_3_6 : ∃ K₁ > (0 : ℝ), ∃ K₂ > (0 : ℝ), ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N : ℕ in atTop,
+    P.real {ω | zero N ∈ neighbourhood (beta ν) (D N ω)} ≤ θ ^ N ∧
+    ∀ k ∈ Finset.Icc 1 (clusterNumber N),
+      0 < P (eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) k ∩ eventJ (beta ν) (D N) (X N) (S N) k ∩
+        eventG (beta ν) (orientedCube (g N)) (D N) (X N) (S N) (k - 1) ∩
+        {ω | zero N ∉ neighbourhood (beta ν) (D N ω)}) →
+      K₁ * (N : ℝ) ^ (-K₂) ≤ (ProbabilityTheory.cond P
+        (eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) k ∩ eventJ (beta ν) (D N) (X N) (S N) k ∩
+        eventG (beta ν) (orientedCube (g N)) (D N) (X N) (S N) (k - 1) ∩
+        {ω | zero N ∉ neighbourhood (beta ν) (D N ω)})).real (eventA (beta ν) (D N) (X N) (S N) k) := by
+  have h0 := beta_pos ν hα
+  have h1 := beta_lt_half ν hα
+  have hm := RandomGames.one_le_mBeta h0 h1.le
+  have hK₁ : 0 < (beta ν * min κ₁ 1) ^ (mBeta (beta ν) - 1) := pow_pos (mul_pos h0 (lt_min hκ₁ one_pos)) _
+  obtain ⟨θ, hθ, h2⟩ := exists_pow_bound_of_expSmall P ν g hg rfl h0.le h1.le
+    (RandomGames.expSmall_zero_mem_nearSet h0 h1 (mBeta (beta ν)))
+  refine ⟨_, hK₁, (κ₂ + 1) * (mBeta (beta ν) - 1 : ℕ) + 1, by positivity, θ, hθ, ?_⟩
+  filter_upwards [h2, eventually_ge_atTop 2] with N h3 hN2
+  have h4 := h N hN2
+  have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
+  constructor
+  · refine (measureReal_mono fun ω hω ↦ ?_).trans h3
+    exact ⟨_, fun U hU ↦ RandomGames.minClock_mem (fun v ↦ η N v ω) hU,
+      (zero_mem_neighbourhood_iff (h4.designated_coe ω)).1 hω⟩
+  · intro k hk hpos
+    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by have := (Finset.mem_Icc.1 hk).1; omega⟩
+    rw [Nat.add_sub_cancel] at hpos ⊢
+    -- the events for the values of the oriented hypercube, of the set `𝒟` and of the path
+    have h5 : eventB (beta ν) (orientedCube (g N)) (D N) (X N) (S N) (j + 1) ∩
+        eventJ (beta ν) (D N) (X N) (S N) (j + 1) ∩ eventG (beta ν) (orientedCube (g N)) (D N) (X N) (S N) j ∩
+        {ω | zero N ∉ neighbourhood (beta ν) (D N ω)} =
+        {ω | ArrivesPNE (mBeta (beta ν)) j (cubeOf (g N) ω)
+          (designatedFor (beta ν) (fun v ↦ η N v ω) (cubeOf (g N) ω)) fun t ↦ X N t ω} := Set.ext fun ω ↦
+      mem_eventBJG_iff (orientedCube_eq (g N) ω) (h4.designated_coe ω) (h4.times ω) j
+    have h6 : {ω | ArrivesPNE (mBeta (beta ν)) j (cubeOf (g N) ω)
+          (designatedFor (beta ν) (fun v ↦ η N v ω) (cubeOf (g N) ω)) fun t ↦ X N t ω} ∩
+        eventA (beta ν) (D N) (X N) (S N) (j + 1) =
+        {ω | ArrivesHits (mBeta (beta ν)) j (cubeOf (g N) ω)
+          (designatedFor (beta ν) (fun v ↦ η N v ω) (cubeOf (g N) ω)) fun t ↦ X N t ω} := by
+      rw [← h5]
+      exact Set.ext fun ω ↦ mem_eventABJG_iff (orientedCube_eq (g N) ω) (h4.designated_coe ω) (h4.times ω) j
+    have hp := h4.transition.isTransition (hg N hN2) hα
+    have h7 := h4.mul_measureReal_le (hg N hN2) hα (by omega) h0.le h1.le
+      (b := (beta ν * min (κ₁ * (N : ℝ) ^ (-κ₂)) (N : ℝ)⁻¹) ^ (mBeta (beta ν) - 1))
+      (measurableSet_arrivesPNE (mBeta (beta ν)) j) (measurableSet_arrivesHits (mBeta (beta ν)) j) fun y ↦ by
+        have hdes : ∀ U : Finset (Vertex N), U.Nonempty → RandomGames.minClock y U ∈ U := fun U hU ↦
+          RandomGames.minClock_mem y hU
+        have h8 := RandomGames.mul_annealed_arrivesGood_le h0 h1 (by omega) hm hp (by positivity) hdes j
+        refine le_trans (le_of_eq ?_) (h8.trans (RandomGames.ProbVec.annealed_mono _ ?_))
+        · congr 1
+          refine RandomGames.ProbVec.annealed_congr _ fun o χ ↦ ⟨?_, ?_⟩
+          · rintro ⟨⟨t, h9, h10⟩, h11⟩
+            exact ⟨t, h9.congr (fun _ _ ↦ rfl) fun r _ hr ↦ ⟨hr.1, fun _ ↦ hr.2⟩, h10, h11⟩
+          · rintro ⟨t, h9, h10, h11⟩
+            exact ⟨⟨t, h9.goodMiss hm (RandomGames.walk_adj (by omega) hp
+              (fun v hv ↦ hv.mem_designated hdes hm) χ), h10⟩, h11⟩
+        · rintro o χ ⟨t, ⟨h9, h10, h11⟩, h12⟩
+          exact ⟨⟨t, h9.goodMiss hm (RandomGames.walk_adj (by omega) hp
+            (fun v hv ↦ hv.mem_designated hdes hm) χ), h10, h12⟩, h11⟩
+    rw [h5] at hpos ⊢
+    rw [measureReal_def, cond_apply (h4.measurableSet_event (hg N hN2) (measurableSet_arrivesPNE _ j)),
+      ENNReal.toReal_mul, ENNReal.toReal_inv, h6,
+      le_inv_mul_iff₀ (ENNReal.toReal_pos hpos.ne' (measure_ne_top _ _)), mul_comm]
+    refine le_trans (mul_le_mul_of_nonneg_right ?_ ENNReal.toReal_nonneg) h7
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ hK₁.le)
+      (RandomGames.le_hitProb h0 hκ₁ hκ₂ (mBeta (beta ν) - 1) (by omega))
+    exact Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)
+
+end Clusters
 
 /-! ### The appendix -/
 
