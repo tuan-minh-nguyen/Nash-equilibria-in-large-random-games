@@ -236,8 +236,8 @@ theorem mul_annealed_arrivesAt_le_hits (h0 : 0 < β) (h1 : β < 1 / 2) (hN : 1 �
     exact ProbVec.annealed_nonneg _ _
 
 /-- **Lemma 3.6.** The conditional probability that the process hits a designated vertex after exactly `m - 1` steps in
-the cluster number `k + 1`, given that this cluster is good and contains only PNEs and that this did not happen in the
-first `k` clusters, is at least `(β min (c, 1 / N)) ^ (m - 1)`. -/
+the cluster number `k + 1`, given that `0 ∉ Π_N`, that this cluster is good and contains only PNEs, and that this did not
+happen in the first `k` clusters, is at least `(β min (c, 1 / N)) ^ (m - 1)`. -/
 theorem mul_annealed_arrivesGood_le (h0 : 0 < β) (h1 : β < 1 / 2) (hN : 1 ≤ N) (hm : 1 ≤ m)
     (hp : IsTransition p c) (hc : 0 < c) (hdes : ∀ U, U.Nonempty → des U ∈ U) (k : ℕ) :
     (β * min c (N : ℝ)⁻¹) ^ (m - 1) * (signLaw β h0.le h1.le).annealed (fun (o : Orientation N) (χ : Clocks N) ↦

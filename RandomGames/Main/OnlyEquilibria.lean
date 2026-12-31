@@ -13,7 +13,7 @@ version of Lemma 3.4 applies. The estimate follows by a summation over the value
 
 * `ArrivesWith`: the event `𝓕`.
 * `ArrivesWith.congr`: this event does not depend on the orientations of the edges that are incident to the traps.
-* `annealed_not_isPNE_le`: the estimate (3.10).
+* `annealed_not_isPNE_le`: the estimate (3.12).
 * `expSmall_not_only_equilibria`: Lemma 3.5.
 -/
 
@@ -83,7 +83,7 @@ theorem ArrivesWith.congr (hp : IsTransition p c) (hdes : ∀ U, U.Nonempty → 
   rw [ArrivesWith, hD, ← h4 t le_rfl]
   exact ⟨h.1.congr h4 fun r hr hr' ↦ h4 r hr.le ▸ hr', h.2⟩
 
-/-- The estimate (3.10): the probability that the first `k + 1` clusters are good and that the cluster number `k + 1`
+/-- The estimate (3.12): the probability that the first `k + 1` clusters are good and that the cluster number `k + 1`
 contains the designated vertex of a trap. -/
 theorem annealed_not_isPNE_le (h0 : 0 < β) (h1 : β < 1 / 2) (hN : 1 ≤ N) (hm : 1 ≤ m) (hp : IsTransition p c)
     (hdes : ∀ U, U.Nonempty → des U ∈ U) (k : ℕ) :

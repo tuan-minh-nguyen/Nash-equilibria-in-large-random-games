@@ -284,8 +284,8 @@ theorem switch_arith (h0 : 0 < β) (h1 : β < 1 / 2) (N m : ℕ) : (1 - β) ^ (4
 
 /-- **The comparison of traps and PNEs.** Let `T` be a set with at least four and at most `m` elements, and let
 `𝓕` be an event that depends only on the set of the designated vertices and on the orientations of the edges
-that are not incident to `T`. Then the probability that `𝓕` occurs and that `T` is a trap is at most
-`C (1 - β) ^ (3 N)` times the probability of `𝓕`. -/
+that are not incident to `T`. Then the probability that `𝓕` occurs, that `T` is a trap and that `Uncrowded` holds is
+at most `C (1 - β) ^ (3 N)` times the probability of `𝓕`. -/
 theorem pr_isTrap_le (h0 : 0 < β) (h1 : β < 1 / 2) (hdes : ∀ U, U.Nonempty → des U ∈ U)
     {T : Finset (Profile N)} (hT4 : 4 ≤ #T) (hTm : #T ≤ m) {𝓕 : Orientation N → Prop}
     (h𝓕 : ∀ o o', 𝓕 o → IsTrap o T → (∀ x i, x ∉ T → x.flip i ∉ T → o' (edge x i) = o (edge x i)) →

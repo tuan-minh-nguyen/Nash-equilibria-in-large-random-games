@@ -12,7 +12,7 @@ every choice `des` with `des U ∈ U`; the choice of the paper is `minClock η`.
   lexicographic order.
 * `designated m des o`: the set `𝒟` of the designated vertices.
 * `expSmall_not_sparse`: with a probability that is exponentially close to one, each ball of radius `4 m_β ^ 2`
-  contains at most `m_β` designated vertices; this is the estimate (3.5).
+  contains at most `m_β` designated vertices; this gives the estimate (3.5).
 * `expSmall_zero_mem_nearSet`: with a probability that is exponentially close to one, `0 ∉ Π_N`.
 * `Uncrowded m o`: each vertex has at most `m` neighbours with at most `2 m` outgoing edges;
   `expSmall_not_uncrowded`: this holds with a probability that is exponentially close to one.
@@ -75,7 +75,7 @@ theorem outDeg_lt_of_mem_designated (hdes : ∀ U, U.Nonempty → des U ∈ U) {
 /-- Each ball of radius `4 m ^ 2` contains at most `m` elements of `D`. -/
 def Sparse (m : ℕ) (D : Finset (Profile N)) : Prop := ∀ u, #(ball (4 * m ^ 2) u ∩ D) ≤ m
 
-/-- The estimate (3.5): with a probability that is exponentially close to one, each ball of radius `4 m_β ^ 2`
+/-- The main step of (3.5): with a probability that is exponentially close to one, each ball of radius `4 m_β ^ 2`
 contains at most `m_β` designated vertices, for every choice of the designated vertices. -/
 theorem expSmall_not_sparse (h0 : 0 < β) (h1 : β < 1 / 2) :
     ExpSmall fun N ↦ (signLaw β h0.le h1.le).pr fun o : Orientation N ↦

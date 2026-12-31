@@ -24,14 +24,6 @@ namespace RandomGames
 
 variable {N : ℕ} {β : ℝ}
 
-/-- For large `N` we have `r ≤ ⌊δ N⌋`. -/
-theorem eventually_le_floor {δ : ℝ} (hδ : 0 < δ) (r : ℕ) : ∀ᶠ N : ℕ in atTop, r ≤ ⌊δ * N⌋₊ := by
-  filter_upwards [eventually_ge_atTop ⌈r / δ⌉₊] with N hN
-  refine Nat.le_floor ?_
-  have := Nat.ceil_le.1 hN
-  rw [div_le_iff₀ hδ] at this
-  linarith
-
 /-- **Lemma 2.2.** With a probability that is exponentially close to one, the set of the vertices from which
 `0` is accessible is the only largest component of the percolation `ℬ_N^β`. -/
 theorem expSmall_largestCluster_ne (h0 : 0 < β) (h1 : β ≤ 1 / 2) :
@@ -60,11 +52,20 @@ theorem expSmall_ball_sdiff (h0 : 0 < β) (h1 : β ≤ 1 / 2) :
         ∃ v, mBeta β < #(ball ⌊δ * N⌋₊ v \ toZero o)) ∧
       ExpSmall fun N ↦ (signLaw β h0.le h1).pr fun o : Orientation N ↦
         ∃ v, mBeta β < #(ball ⌊δ * N⌋₊ v \ fromZero o) := by
-  obtain ⟨δ, hδ, h⟩ := expSmall_ball_sdiff_cluster h0 (by linarith) (two_mul_pow_mBeta_lt h0 (by linarith))
+  have hβ : β < 1 := by linarith
+  obtain ⟨δ, hδ, h⟩ := expSmall_ball_sdiff_largestCluster h0 hβ (two_mul_pow_mBeta_lt h0 hβ)
+  -- the union bound with Lemma 2.2 for the percolation `ℬ_N^β`
   have h2 : ExpSmall fun N ↦ (signLaw β h0.le h1).pr fun o : Orientation N ↦
       ∃ v, mBeta β < #(ball ⌊δ * N⌋₊ v \ toZero o) := by
-    refine (h δ le_rfl).of_le (Eventually.of_forall fun N ↦ le_of_eq ?_)
-    exact pr_toZero h0.le h1 fun S ↦ ∃ v, mBeta β < #(ball ⌊δ * N⌋₊ v \ S)
+    refine (h.add (expSmall_largestCluster_ne h0 h1)).of_le (Eventually.of_forall fun N ↦ ?_)
+    rw [← ProbVec.pr_prod_fst (signLaw β h0.le h1) (bernoulli β h0.le (by linarith)),
+      ← pr_coupledPercolation h0.le h1]
+    refine (ProbVec.pr_mono _ fun z ↦ ?_).trans (ProbVec.pr_or_le _ _ _)
+    rintro ⟨v, hv⟩
+    obtain ⟨S, hS⟩ := exists_isLargestCluster (coupledPercolation (fun e ↦ (z e).1) fun e ↦ (z e).2)
+    by_cases h3 : S = toZero fun e ↦ (z e).1
+    · exact .inl ⟨S, hS, v, h3 ▸ hv⟩
+    · exact .inr ⟨S, hS, h3⟩
   refine ⟨δ, hδ, h2, h2.of_le (Eventually.of_forall fun N ↦ le_of_eq ?_)⟩
   exact pr_fromZero h0.le h1 fun S ↦ ∃ v, mBeta β < #(ball ⌊δ * N⌋₊ v \ S)
 

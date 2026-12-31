@@ -10,6 +10,7 @@ public import RandomGames.Percolation.Basic
   Theorem 2(a) of McDiarmid, Scott and Withers, together with the fact that `0` belongs to the giant
   component.
 * `eq_cluster_of_isLargest`: in this case the component of `0` is the only component of largest size.
+* `expSmall_ball_sdiff_largestCluster`: the same estimate for the vertices outside of the largest component.
 -/
 
 @[expose] public section
@@ -222,5 +223,32 @@ theorem eq_cluster_of_isLargest {b : Edge N → Bool} {m : ℕ} (hm : 2 * m < N)
   have h4 := card_add_card_compl (cluster b (Profile.zero : Profile N))
   rw [card_profile] at h4
   omega
+
+/-- For large `N` we have `r ≤ ⌊δ N⌋`. -/
+theorem eventually_le_floor {δ : ℝ} (hδ : 0 < δ) (r : ℕ) : ∀ᶠ N : ℕ in atTop, r ≤ ⌊δ * N⌋₊ := by
+  filter_upwards [eventually_ge_atTop ⌈r / δ⌉₊] with N hN
+  refine Nat.le_floor ?_
+  have := Nat.ceil_le.1 hN
+  rw [div_le_iff₀ hδ] at this
+  linarith
+
+/-- Theorem 2(a) of McDiarmid, Scott and Withers, in the form that is used in the proof of Lemma 2.3: for a small
+`δ > 0`, with a probability that is exponentially close to one, each ball of radius `δ N` contains at most `m`
+vertices outside of the largest component. -/
+theorem expSmall_ball_sdiff_largestCluster {β : ℝ} (h0 : 0 < β) (h1 : β < 1) {m : ℕ}
+    (hm : 2 * (1 - β) ^ (m + 1) < 1) :
+    ∃ δ : ℝ, 0 < δ ∧ ExpSmall fun N ↦ (bernoulli β h0.le h1.le).pr
+      fun b : Edge N → Bool ↦ ∃ S, IsLargestCluster b S ∧ ∃ v, m < #(ball ⌊δ * N⌋₊ v \ S) := by
+  obtain ⟨δ, hδ, h⟩ := expSmall_ball_sdiff_cluster h0 h1 hm
+  refine ⟨δ, hδ, (h δ le_rfl).of_le ?_⟩
+  filter_upwards [eventually_le_floor hδ 1, eventually_gt_atTop (2 * m)] with N hN1 hN2
+  refine ProbVec.pr_mono _ fun b ↦ ?_
+  rintro ⟨S, hS, v, hv⟩
+  by_contra hcon
+  push Not at hcon
+  have h2 : S = cluster b Profile.zero := eq_cluster_of_isLargest hN2
+    (fun w ↦ (card_le_card (sdiff_subset_sdiff (ball_mono hN1 w) Subset.rfl)).trans (hcon w)) hS
+  rw [h2] at hv
+  exact absurd hv (not_lt.2 (hcon v))
 
 end RandomGames
