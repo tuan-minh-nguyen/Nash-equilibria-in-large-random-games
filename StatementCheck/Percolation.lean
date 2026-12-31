@@ -9,7 +9,8 @@ public import StatementCheck.Hypercube
   that are accessible from `𝟎` or from which `𝟎` is accessible, and the balls agree with those of the library.
 * `updated_edgeSet`: the percolations `ℬ_k`.
 * `isLargestComponent_iff`: the largest connected components.
-* `measureReal_coupling`: the joint law of the oriented hypercube and of an independent percolation.
+* `measureReal_joint`: the joint law of the oriented hypercube and of an independent percolation.
+* `isBondPercolation_of_states`: a percolation is determined by the law of the states of the edges.
 -/
 
 @[expose] public section
@@ -327,6 +328,42 @@ theorem measurableSet_joint (hg : IsRandomGame P ν g) (hB : IsBondPercolation P
   rw [h2]
   exact (RandomGames.measurableSet_ofPayoff_eq hg.measurable _).inter
     (MeasurableSet.iInter fun e ↦ hB.measurableSet_states e _)
+
+/-- A random set of edges is a bond percolation if the states of the edges have the law of a bond percolation. -/
+theorem isBondPercolation_of_states (hsub : ∀ ω, B ω ⊆ cubeEdges N) (h0 : 0 ≤ β) (h1 : β ≤ 1)
+    (hmeas : ∀ c, MeasurableSet {ω | states (B ω) = c})
+    (hlaw : ∀ c, P.real {ω | states (B ω) = c} = (RandomGames.bernoulli β h0 h1).wt c) : IsBondPercolation P β B := by
+  -- the probability that all edges of a finite set are open
+  have h2 : ∀ F : Finset (RandomGames.Edge N), P {ω | ∀ e ∈ F, pair e ∈ B ω} = ENNReal.ofReal β ^ F.card := fun F ↦ by
+    have h3 := RandomGames.ProbVec.measureReal_eq_pr (RandomGames.bernoulli β h0 h1) hmeas hlaw
+      fun c ↦ ∀ e ∈ F, c e = true
+    rw [RandomGames.ProbVec.pr_forall_mem _ F fun _ s ↦ s = true, Finset.prod_const, RandomGames.mass_open] at h3
+    simp only [states_eq_true] at h3
+    rw [← ofReal_measureReal, h3, ENNReal.ofReal_pow h0]
+  have h4 : ∀ e : RandomGames.Edge N, MeasurableSet {ω | pair e ∈ B ω} := fun e ↦ by
+    have h5 : {ω | pair e ∈ B ω} = ⋃ c, ⋃ (_ : c e = true), {ω | states (B ω) = c} := by
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop, exists_eq_right', states_eq_true]
+    rw [h5]
+    exact MeasurableSet.iUnion fun c ↦ MeasurableSet.iUnion fun _ ↦ hmeas c
+  have h6 : ∀ e : RandomGames.Edge N, P {ω | pair e ∈ B ω} = ENNReal.ofReal β := fun e ↦ by
+    simpa using h2 {e}
+  refine ⟨hsub, fun e he ↦ ?_, fun e he ↦ ?_, ?_⟩
+  · obtain ⟨e', rfl⟩ := mem_cubeEdges_iff.1 he
+    exact h4 e'
+  · obtain ⟨e', rfl⟩ := mem_cubeEdges_iff.1 he
+    exact h6 e'
+  · have h7 : ∀ e : cubeEdges N, ∃ e' : RandomGames.Edge N, pair e' = e.1 := fun e ↦ mem_cubeEdges_iff.1 e.2
+    choose φ hφ using h7
+    have h8 : Function.Injective φ := fun e e' h ↦ Subtype.ext (by rw [← hφ e, ← hφ e', h])
+    have h9 : ∀ e : cubeEdges N, {ω | e.1 ∈ B ω} = {ω | pair (φ e) ∈ B ω} := fun e ↦ by rw [hφ]
+    simp only [h9]
+    refine (iIndepSet_iff_meas_biInter fun e ↦ h4 (φ e)).2 fun s ↦ ?_
+    simp only [h6, Finset.prod_const]
+    rw [← Finset.card_image_of_injective s h8, ← h2]
+    congr 1
+    ext ω
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq, Finset.forall_mem_image]
 
 end Law
 

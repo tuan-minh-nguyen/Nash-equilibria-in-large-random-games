@@ -2,13 +2,18 @@ module
 
 public import RandomGames.Orientation.Fragment
 public import RandomGames.Probability.Monotone
+public import StatementCheck.Estimates
 public import StatementCheck.Extension
 public import StatementCheck.Percolation
 
 /-! # The lemmas of the manuscript
 
-The statements of the numbered lemmas in terms of Mathlib and of the definitions in `Definitions.lean`. They are obtained
-from the theorems of the library `RandomGames`. -/
+The statements of the numbered lemmas, and of the coupling in Section 2, in terms of Mathlib and of the definitions in
+`Definitions.lean`. They are obtained from the theorems of the library `RandomGames`.
+
+Two statements differ from the manuscript. Lemma 3.4 is false as it is printed, and `lemma_3_4_corrected` is another
+statement, which has the same purpose. In `lemma_3_6` the condition contains one more event. The differences are described
+in `docs/PROOF.md`. -/
 
 public section
 
@@ -25,18 +30,50 @@ variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasur
   [IsProbabilityMeasure ν] (g : ∀ N, Fin N → Vertex N → Ω → ℝ) (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N))
 
 include hg in
-/-- An estimate for the oriented hypercubes of the library gives the estimate for the random games. -/
-theorem exists_pow_bound_of_expSmall {β : ℝ} (hβ : β = beta ν) (h0 : 0 ≤ β) (h1 : β ≤ 1 / 2)
-    {p : ∀ N, RandomGames.Orientation N → Prop}
-    (h : RandomGames.ExpSmall fun N ↦ (RandomGames.signLaw β h0 h1).pr (p N)) :
-    ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,
-      P.real {ω | p N (RandomGames.ofPayoff fun i u ↦ g N i u ω)} ≤ θ ^ N := by
-  subst hβ
-  obtain ⟨θ, hθ, h2⟩ := h
-  refine ⟨θ, hθ, ?_⟩
-  filter_upwards [h2, eventually_ge_atTop 2] with N hN hN2
-  have h3 := hg N hN2
-  exact (RandomGames.measureReal_ofPayoff_pred h3.measurable h3.indep h3.law h0 h1 (p N)).trans_le hN
+/-- **The coupling in Section 2, with (2.1).** Let `α ∈ [0, 1)`, that is, `β ∈ (0, 1/2]`, and let `B` be a bond percolation
+with parameter `β` that is independent of the payoffs. Then the percolation `ℬ_N^β` that is obtained by the updates is again
+a bond percolation with parameter `β`, and its connected component of `𝟎` is the set of the vertices from which `𝟎` is
+accessible. -/
+theorem coupling (hα : alpha ν ∈ Set.Ico (0 : ℝ) 1) {N : ℕ} (hN : 2 ≤ N) (B : Ω → Set (Sym2 (Vertex N)))
+    (hB : IsBondPercolation P (beta ν) B) (hind : IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) B P) :
+    IsBondPercolation P (beta ν) (fun ω ↦ coupledPercolation (orientedCube (g N) ω) (B ω)) ∧
+      ∀ ω, component (coupledPercolation (orientedCube (g N) ω) (B ω)) (zero N) = toZero (orientedCube (g N) ω) := by
+  have hg := hg N hN
+  have h0 : 0 < beta ν := by rw [beta]; linarith [hα.2]
+  have h1 : beta ν ≤ 1 / 2 := by rw [beta]; linarith [hα.1]
+  have hsub : ∀ ω, coupledPercolation (orientedCube (g N) ω) (B ω) ⊆ cubeEdges N := fun ω ↦
+    updated_subset (hB.subset ω) _
+  have hstates : ∀ ω, states (coupledPercolation (orientedCube (g N) ω) (B ω)) =
+      RandomGames.coupledPercolation (RandomGames.ofPayoff fun i u ↦ g N i u ω) (states (B ω)) := fun ω ↦ by
+    rw [orientedCube_eq]
+    exact states_coupledPercolation _
+  constructor
+  · have h4 : IndepFun (fun ω (a : Fin N × Vertex N) ↦ g N a.1 a.2 ω) (fun ω e ↦ states (B ω) e) P :=
+      hind.comp measurable_id measurable_states
+    have h5 := measurableSet_joint hg hB
+    have h6 := measureReal_joint hg hB h4 h0.le h1 h0.le (by linarith)
+    refine isBondPercolation_of_states hsub h0.le (by linarith) (fun c ↦ ?_) fun c ↦ ?_
+    · have h7 : {ω | states (coupledPercolation (orientedCube (g N) ω) (B ω)) = c} =
+          ⋃ z : RandomGames.Edge N → SignType × Bool,
+            ⋃ (_ : RandomGames.coupledPercolation (fun e ↦ (z e).1) (fun e ↦ (z e).2) = c),
+              {ω | (fun e ↦ (RandomGames.ofPayoff (fun i u ↦ g N i u ω) e, states (B ω) e)) = z} := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop, exists_eq_right', hstates]
+      rw [h7]
+      exact MeasurableSet.iUnion fun z ↦ MeasurableSet.iUnion fun _ ↦ h5 z
+    · have h7 := RandomGames.ProbVec.measureReal_eq_pr _ h5 h6
+        fun z ↦ RandomGames.coupledPercolation (fun e ↦ (z e).1) (fun e ↦ (z e).2) = c
+      have h8 : {ω | states (coupledPercolation (orientedCube (g N) ω) (B ω)) = c} =
+          {ω | RandomGames.coupledPercolation (RandomGames.ofPayoff fun i u ↦ g N i u ω) (states (B ω)) = c} := by
+        ext ω
+        rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, hstates]
+      rw [h8]
+      exact h7.trans (RandomGames.pr_coupled_eq h0.le h1 (2 ^ N - 1) c)
+  · intro ω
+    rw [component_eq (hsub ω), hstates]
+    have h9 := RandomGames.cluster_coupledPercolation (RandomGames.ofPayoff fun i u ↦ g N i u ω) (states (B ω))
+    rw [orientedCube_eq]
+    exact (congrArg _ h9).trans toZero_edgeSet.symm
 
 include hg in
 /-- **Lemma 2.2.** Let `α ∈ [0, 1)`, that is, `β ∈ (0, 1/2]`. For each `N` let `B N` be a bond percolation with parameter
@@ -148,23 +185,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasur
   [IsProbabilityMeasure ν] (hα : alpha ν ∈ Set.Ioo (0 : ℝ) 1) (g : ∀ N, Fin N → Vertex N → Ω → ℝ)
   (hg : ∀ N, 2 ≤ N → IsRandomGame P ν (g N))
 
-omit [IsProbabilityMeasure ν] in
-include hα in
-theorem beta_pos : 0 < beta ν := by rw [beta]; linarith [hα.2]
-
-omit [IsProbabilityMeasure ν] in
-include hα in
-theorem beta_lt_half : beta ν < 1 / 2 := by rw [beta]; linarith [hα.1]
-
-/-- A lower bound for the probability of an event from an upper bound for the complement. -/
-theorem one_sub_le_measureReal {A B : Set Ω} {b : ℝ} (h : Aᶜ ⊆ B) (hb : P.real B ≤ b) : 1 - b ≤ P.real A := by
-  have h1 := measureReal_union_le (μ := P) A Aᶜ
-  rw [Set.union_compl_self, probReal_univ] at h1
-  have h2 := measureReal_mono (μ := P) h
-  linarith
-
 include hα hg in
-/-- **Lemma 3.4, corrected.** Let `η^v` be the clocks and let `ζ` be another random element, for example the clocks `χ`,
+/-- **Lemma 3.4, corrected.** This statement replaces Lemma 3.4 of the manuscript. Let `η^v` be the clocks and let `ζ` be another random element, for example the clocks `χ`,
 such that `(η, ζ)` is independent of the payoffs. There is `θ ∈ (0, 1)` such that for all sufficiently large `N` the
 following holds.
 
@@ -266,12 +288,12 @@ theorem lemma_3_5 : ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N in atTop,
   exact hω ((mem_iInter_eventBJ_iff (orientedCube_eq (g N) ω) (h2.designated_coe ω) (h2.times ω) _).2 hcon)
 
 include hα hg hκ₁ hκ₂ h in
-/-- **Lemma 3.6.** There are positive constants `K₁` and `K₂` and `θ ∈ (0, 1)` such that for all sufficiently large `N` the
-following holds. We have `P(𝟎 ∈ Π_N) ≤ θ^N`, and for `1 ≤ k ≤ q_N`
+/-- **Lemma 3.6, with one more event in the condition.** There are positive constants `K₁` and `K₂` and `θ ∈ (0, 1)` such that
+for all sufficiently large `N` the following holds. We have `P(𝟎 ∈ Π_N) ≤ θ^N`, and for `1 ≤ k ≤ q_N`
 
 `P(𝒜_k ∣ ℬ_k ∩ 𝒥_k ∩ 𝒢_{k-1} ∩ {𝟎 ∉ Π_N}) ≥ K₁ N^(-K₂)`,
 
-if the event in the condition has a positive probability. (The event `{𝟎 ∉ Π_N}` does not occur in the manuscript.) -/
+if the event in the condition has a positive probability. The event `{𝟎 ∉ Π_N}` does not occur in the manuscript. -/
 theorem lemma_3_6 : ∃ K₁ > (0 : ℝ), ∃ K₂ > (0 : ℝ), ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ N : ℕ in atTop,
     P.real {ω | zero N ∈ neighbourhood (beta ν) (D N ω)} ≤ θ ^ N ∧
     ∀ k ∈ Finset.Icc 1 (clusterNumber N),

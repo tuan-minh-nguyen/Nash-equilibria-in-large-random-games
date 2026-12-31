@@ -21,7 +21,7 @@ open scoped ENNReal
 
 namespace StatementCheck
 
-/-! ### Games and the oriented hypercube (Section 1.1) -/
+/-! ### Games and the oriented hypercube (Section 1.3) -/
 
 /-- The set `𝒱_N = {0, 1}^N` of the strategy profiles. It is the set of the vertices of the hypercube `ℋ_N`. -/
 abbrev Vertex (N : ℕ) : Type := Fin N → Bool
@@ -130,6 +130,32 @@ def SatisfiesAssumption (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Ve
   ∃ p, AreTransitionProbabilities P κ₁ κ₂ G p ∧
     ∀ H, P {ω | G ω = H} ≠ 0 → IsMarkovChain (quenched P G H) X (zero N) (p H)
 
+/-- Assumption 1.2, written with the conditional probabilities of the process as in the text of the manuscript. The conditions
+on the transition probabilities from `x` concern only the vertices `x` and the times `t` for which `X_t = x` has a positive
+probability under `P_H`. -/
+structure SatisfiesConditionalAssumption (P : Measure Ω) (κ₁ κ₂ : ℝ) (G : Ω → Set (Vertex N × Vertex N))
+    (X : ℕ → Ω → Vertex N) : Prop where
+  start : ∀ H, P {ω | G ω = H} ≠ 0 → quenched P G H {ω | X 0 ω = zero N} = 1
+  markov : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ (t : ℕ) (x : ℕ → Vertex N), quenched P G H {ω | ∀ s ≤ t, X s ω = x s} ≠ 0 →
+    ∀ y, ProbabilityTheory.cond (quenched P G H) {ω | ∀ s ≤ t, X s ω = x s} {ω | X (t + 1) ω = y} =
+      ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x t} {ω | X (t + 1) ω = y}
+  homogeneous : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t t' x, quenched P G H {ω | X t ω = x} ≠ 0 →
+    quenched P G H {ω | X t' ω = x} ≠ 0 → ∀ y,
+    ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = y} =
+      ProbabilityTheory.cond (quenched P G H) {ω | X t' ω = x} {ω | X (t' + 1) ω = y}
+  of_mem_pneSet : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t, ∀ x ∈ pneSet H, quenched P G H {ω | X t ω = x} ≠ 0 →
+    ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = x} = 1
+  adj : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t, ∀ x ∉ pneSet H, quenched P G H {ω | X t ω = x} ≠ 0 →
+    ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | Adj (X (t + 1) ω) (X t ω)} = 1
+  le : ∀ H, P {ω | G ω = H} ≠ 0 → ∀ t, ∀ x ∉ pneSet H, quenched P G H {ω | X t ω = x} ≠ 0 →
+    ∀ y, Adj x y → (x, y) ∈ H → ENNReal.ofReal (κ₁ * (N : ℝ) ^ (-κ₂)) ≤
+      ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = y}
+  congr : ∀ H H', P {ω | G ω = H} ≠ 0 → P {ω | G ω = H'} ≠ 0 → ∀ t t' x, quenched P G H {ω | X t ω = x} ≠ 0 →
+    quenched P G H' {ω | X t' ω = x} ≠ 0 →
+    (∀ y, Adj x y → ((x, y) ∈ H ↔ (x, y) ∈ H') ∧ ((y, x) ∈ H ↔ (y, x) ∈ H')) →
+    ∀ y, Adj x y → ProbabilityTheory.cond (quenched P G H) {ω | X t ω = x} {ω | X (t + 1) ω = y} =
+      ProbabilityTheory.cond (quenched P G H') {ω | X t' ω = x} {ω | X (t' + 1) ω = y}
+
 /-! ### Hitting times and events with high probability (Section 1.5) -/
 
 /-- The time `inf {t : x_t ∈ A}`, with the value `∞` if the path does not visit `A`. -/
@@ -148,6 +174,36 @@ is finite. -/
 def WithHighProbability (P : Measure Ω) (A : ℕ → Set Ω) : Prop := ∑' N : {N : ℕ // 2 ≤ N}, P (A N)ᶜ < ∞
 
 end Random
+
+/-! ### The transition probabilities in the examples (Section 1.5) -/
+
+section Examples
+
+variable {N : ℕ}
+
+open scoped Classical in
+/-- Example 1.1: the transition probabilities of the simple random walk on the hypercube, stopped at the PNEs. -/
+noncomputable def simpleWalk (H : Set (Vertex N × Vertex N)) (x y : Vertex N) : ℝ :=
+  if x ∈ pneSet H then (if y = x then 1 else 0) else if Adj x y then (N : ℝ)⁻¹ else 0
+
+open scoped Classical in
+/-- Example 1.2: when the process is not at a PNE, its transition probability from `x` to `y` is proportional to `lam` if
+the edge is oriented from `x` to `y`, and proportional to `1 - lam` if it is oriented from `y` to `x`. -/
+noncomputable def biasedWalk (lam : ℝ) (H : Set (Vertex N × Vertex N)) (x y : Vertex N) : ℝ :=
+  if x ∈ pneSet H then (if y = x then 1 else 0)
+  else (lam * (if (x, y) ∈ H then 1 else 0) + (1 - lam) * (if (y, x) ∈ H then 1 else 0)) /
+    (lam * {z | (x, z) ∈ H}.ncard + (1 - lam) * {z | (z, x) ∈ H}.ncard)
+
+/-- The conditions of Assumption 1.2 on the transition probabilities `p H x y` for the oriented hypercubes `H` of all
+games with `N` players. -/
+def IsAdmissibleFamily (κ₁ κ₂ : ℝ) (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) : Prop :=
+  (∀ g : Fin N → Vertex N → ℝ, IsAdmissible κ₁ κ₂ (orientedEdges g) (p (orientedEdges g))) ∧
+  ∀ g g' : Fin N → Vertex N → ℝ, ∀ x,
+    (∀ y, Adj x y → ((x, y) ∈ orientedEdges g ↔ (x, y) ∈ orientedEdges g') ∧
+      ((y, x) ∈ orientedEdges g ↔ (y, x) ∈ orientedEdges g')) →
+    ∀ y, Adj x y → p (orientedEdges g) x y = p (orientedEdges g') x y
+
+end Examples
 
 /-! ### The oriented hypercube and bond percolation (Section 2) -/
 
@@ -242,7 +298,8 @@ def designatedSet (β : ℝ) (H : Set (Vertex N × Vertex N)) (η : Vertex N →
 /-- The set `W(D) = {u : d(u, D) ≤ m_β - 1}`. For the set `D = 𝒟` this is the set `Π_N`. -/
 def neighbourhood (β : ℝ) (D : Set (Vertex N)) : Set (Vertex N) := {u | ∃ d ∈ D, hammingDist u d ≤ mBeta β - 1}
 
-/-- The connected component `V(u)` of `Π_N` that contains `u`: the vertices that are joined to `u` by a path in `Π_N`. -/
+/-- The connected component `V(u)` of `Π_N` that contains `u`: the vertices that are joined to `u` by a path in `Π_N`. It is
+empty if `u ∉ Π_N`. -/
 def componentOf (β : ℝ) (D : Set (Vertex N)) (u : Vertex N) : Set (Vertex N) :=
   {v | ∃ (k : ℕ) (x : ℕ → Vertex N), x 0 = u ∧ x k = v ∧ (∀ i ≤ k, x i ∈ neighbourhood β D) ∧
     ∀ i < k, Adj (x i) (x (i + 1))}
@@ -286,7 +343,8 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 open scoped Classical in
 /-- Definition 3.1: the extension `X̃`. Given the oriented hypercube `G` and the set `𝒟` of the designated vertices, the
 process `X̃` moves with the transition probabilities `p H x y` of the process `X` until it hits a designated vertex, and like
-the simple random walk on the hypercube afterwards. -/
+the simple random walk on the hypercube afterwards. The process is described by this conditional law. The manuscript
+constructs it from the process `X` and from exponential clocks. -/
 structure IsExtension (P : Measure Ω) (G : Ω → Set (Vertex N × Vertex N)) (D : Ω → Set (Vertex N))
     (p : Set (Vertex N × Vertex N) → Vertex N → Vertex N → ℝ) (X : ℕ → Ω → Vertex N) : Prop where
   start : ∀ H A, P {ω | G ω = H ∧ D ω = A} ≠ 0 →
