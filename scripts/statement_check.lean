@@ -1,5 +1,4 @@
 import Lean
-import RandomGames
 import StatementCheck
 
 /-! Checks of the restatements in `StatementCheck/`, run by `scripts/check_statements.sh`.
