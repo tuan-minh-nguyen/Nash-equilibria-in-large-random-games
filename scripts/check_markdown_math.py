@@ -9,7 +9,8 @@ change a formula, or cut off the table row that contains it:
 * `\\,` `\\{` `\\}` lose their backslash;
 * `*` pairs with another `*` and becomes emphasis;
 * `<` and `>` are escaped;
-* `_` directly after `}` or `)` can open emphasis.
+* `_` directly after `}` or `)` can open emphasis;
+* formulas in the text of a link or in italics are not typeset.
 
 Fenced ```math blocks are not affected.
 """
@@ -21,6 +22,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 INLINE = re.compile(r"(?<!\$)\$(?!\$)((?:[^$\n])+?)\$(?!\$)")
+LINK_TEXT = re.compile(r"\[[^\[\]]*\$[^\[\]]*\]\(")
+ITALICS = re.compile(r"\*(?=\S)[^*]*\$[^*]*(?<=\S)\*")
 FENCE = re.compile(r"^```.*?^```", re.S | re.M)
 
 
@@ -36,6 +39,10 @@ def check(path: pathlib.Path) -> tuple[int, list[str]]:
     header_cells = None
     for number, line in enumerate(text.split("\n"), 1):
         in_table = line.startswith("|")
+        for match in LINK_TEXT.findall(line):
+            problems.append(f"{name}:{number}: a formula in the text of a link: {match}")
+        for match in ITALICS.findall(line.replace("**", "")):
+            problems.append(f"{name}:{number}: a formula in italics: {match}")
         for match in INLINE.finditer(line):
             count += 1
             formula = match.group(1)

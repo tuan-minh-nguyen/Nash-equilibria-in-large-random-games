@@ -165,7 +165,7 @@ theorem theorem_1_3_conditional {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
 
 ### Section 2
 
-The [vertices that are accessible from $\mathbf 0$](../paper/main.tex#L721), and those from which $\mathbf 0$ is accessible, [Definition 2.1](../paper/main.tex#L727), the [coupling](../paper/main.tex#L733), the [largest component](../paper/main.tex#L754), [balls and $m_\beta$](../paper/main.tex#L796) and the [absorbing sets](../paper/main.tex#L830). An unoriented edge is an unordered pair `s(u, v)` of vertices, and a percolation is described by the set of its open edges.
+The [sets of the vertices](../paper/main.tex#L721) that are accessible from $\mathbf 0$ or from which $\mathbf 0$ is accessible, [Definition 2.1](../paper/main.tex#L727), the [coupling](../paper/main.tex#L733), the [largest component](../paper/main.tex#L754), the [balls](../paper/main.tex#L796) and the number $m_\beta$ and the [absorbing sets](../paper/main.tex#L830). An unoriented edge is an unordered pair `s(u, v)` of vertices, and a percolation is described by the set of its open edges.
 
 ```lean
 def fromZero (H : Set (Vertex N × Vertex N)) : Set (Vertex N) := {v | Accessible H (zero N) v} ∪ {zero N}
@@ -213,7 +213,7 @@ def smallAbsorbingSets (β : ℝ) (H : Set (Vertex N × Vertex N)) : Set (Finset
 
 ### Section 3
 
-The [designated vertices](../paper/main.tex#L940), the [clusters](../paper/main.tex#L949) in (3.1) and (3.2), [Definition 3.1](../paper/main.tex#L992), the [times $S_k$](../paper/main.tex#L1005), [Definition 3.2](../paper/main.tex#L1015), the [number $q_N$](../paper/main.tex#L1025), and the events [$\mathscr B_k$](../paper/main.tex#L1205), [$\mathscr A_k$ and $\mathscr G_k$](../paper/main.tex#L1332). The set `neighbourhood β D` is $W(D)$ in the [text before Lemma 3.4](../paper/main.tex#L1055), and for $D=\mathcal D$ it is $\Pi_N$. In the last definitions `D` is the random set $\mathcal D$, `X` is the process $\widetilde{\mathbf X}$, `G` is the random oriented hypercube, and `S k` is the time $S_k$.
+The [designated vertices](../paper/main.tex#L940), the [clusters](../paper/main.tex#L949) in (3.1) and (3.2), [Definition 3.1](../paper/main.tex#L992), the [times](../paper/main.tex#L1005) $S_k$, [Definition 3.2](../paper/main.tex#L1015), the [number](../paper/main.tex#L1025) $q_N$, and the events $\mathscr B_k$ ([before Lemma 3.5](../paper/main.tex#L1205)), $\mathscr A_k$ and $\mathscr G_k$ ([before Lemma 3.6](../paper/main.tex#L1332)). The set `neighbourhood β D` is $W(D)$ in the [text before Lemma 3.4](../paper/main.tex#L1055), and for $D=\mathcal D$ it is $\Pi_N$. In the last definitions `D` is the random set $\mathcal D$, `X` is the process $\widetilde{\mathbf X}$, `G` is the random oriented hypercube, and `S k` is the time $S_k$.
 
 ```lean
 def Precedes (u v : Vertex N) : Prop := ∃ j, u j = false ∧ v j = true ∧ ∀ i < j, u i = v i
